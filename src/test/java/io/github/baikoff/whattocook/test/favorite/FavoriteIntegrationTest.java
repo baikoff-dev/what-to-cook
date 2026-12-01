@@ -37,7 +37,7 @@ import io.github.baikoff.whattocook.recipe.domain.MeasurementUnit;
 import io.github.baikoff.whattocook.recipe.service.RecipeCatalogService;
 import io.github.baikoff.whattocook.favorite.service.RecipeFavoriteService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.RecipeMatchingService;
@@ -51,44 +51,6 @@ import io.github.baikoff.whattocook.restriction.domain.RestrictionMode;
 import io.github.baikoff.whattocook.test.support.AbstractIntegrationTest;
 
 class FavoriteIntegrationTest extends AbstractIntegrationTest {
-
-	@Test
-	void recipeCanBeAddedToAndRemovedFromFavorites() throws IOException, InterruptedException {
-		var recipe = recipeCatalogService.getCatalog().getFirst();
-		recipeFavoriteService.remove(recipe.id());
-
-		try {
-			var addResponse = postForm(
-					"/recipes/" + recipe.id() + "/favorite",
-					"returnTo=%2Frecipes%2Ffavorites");
-			var favoritesResponse = get("/recipes/favorites");
-			var detailsResponse = get("/recipes/" + recipe.id());
-
-			assertThat(addResponse.statusCode()).isEqualTo(302);
-			assertThat(addResponse.headers().firstValue("Location").orElseThrow())
-					.contains("/recipes/favorites");
-			assertThat(recipeCatalogService.getRecipe(recipe.id()).favorite()).isTrue();
-			assertThat(favoritesResponse.statusCode()).isEqualTo(200);
-			assertThat(favoritesResponse.body())
-					.contains("Избранные рецепты")
-					.contains("Рецептов в избранном: 1")
-					.contains(recipe.nameRu())
-					.contains("В избранном");
-			assertThat(detailsResponse.body()).contains("В избранном");
-
-			var removeResponse = postForm(
-					"/recipes/" + recipe.id() + "/favorite/remove",
-					"returnTo=%2Frecipes%2Ffavorites");
-
-			assertThat(removeResponse.statusCode()).isEqualTo(302);
-			assertThat(recipeCatalogService.getFavorites()).isEmpty();
-			assertThat(get("/recipes/favorites").body())
-					.contains("В избранном пока нет рецептов")
-					.doesNotContain(recipe.nameRu());
-		} finally {
-			recipeFavoriteService.remove(recipe.id());
-		}
-	}
 
 	@Test
 	@Transactional

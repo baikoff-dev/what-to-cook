@@ -1,0 +1,12 @@
+.git
+.idea
+.env
+data
+docs
+frontend/coverage
+frontend/dist
+frontend/node_modules
+frontend/.vite
+scripts
+target
+*.iml

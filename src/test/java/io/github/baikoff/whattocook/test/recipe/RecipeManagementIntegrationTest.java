@@ -37,7 +37,7 @@ import io.github.baikoff.whattocook.recipe.domain.MeasurementUnit;
 import io.github.baikoff.whattocook.recipe.service.RecipeCatalogService;
 import io.github.baikoff.whattocook.favorite.service.RecipeFavoriteService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.RecipeMatchingService;
@@ -57,24 +57,6 @@ class RecipeManagementIntegrationTest extends AbstractIntegrationTest {
 
 	@Autowired
 	private RecipeRepository recipeRepository;
-
-	@Test
-	void createAndEditFormsAreAvailable() throws IOException, InterruptedException {
-		var recipeId = recipeCatalogService.getCatalog().getFirst().id();
-
-		var createResponse = get("/recipes/new");
-		var editResponse = get("/recipes/" + recipeId + "/edit");
-
-		assertThat(createResponse.statusCode()).isEqualTo(200);
-		assertThat(createResponse.body())
-				.contains("Новый рецепт")
-				.contains("Добавить ингредиент")
-				.contains("Добавить шаг")
-				.contains("Допустимые замены")
-				.contains("Происхождение рецепта");
-		assertThat(editResponse.statusCode()).isEqualTo(200);
-		assertThat(editResponse.body()).contains("Редактирование рецепта");
-	}
 
 	@Test
 	@Transactional
@@ -106,18 +88,6 @@ class RecipeManagementIntegrationTest extends AbstractIntegrationTest {
 		assertThat(savedSubstitution.amount()).isEqualTo("240");
 		assertThat(savedSubstitution.type()).isEqualTo("Адаптированный вариант");
 		assertThat(savedSubstitution.impactNote()).contains("текстура");
-	}
-
-	@Test
-	void invalidRecipeFormShowsErrorSummary() throws IOException, InterruptedException {
-		var response = postForm("/recipes/new", "");
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("data-error-summary")
-				.contains("Рецепт не сохранён")
-				.contains("Укажи русское название")
-				.contains("Добавь описание");
 	}
 
 	@Test

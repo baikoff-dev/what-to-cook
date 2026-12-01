@@ -7,7 +7,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -51,11 +50,9 @@ class PantryRestAcceptanceTest extends AbstractIntegrationTest {
 			assertThat(updatedSettings.path("ingredients").toString())
 					.contains("{\"id\":" + oilId + ",\"name\":\"Растительное масло\",\"selected\":false}");
 		} finally {
-			postForm(
-					"/preferences/pantry",
-					java.util.stream.Stream.of(waterId, oilId, saltId)
-							.map(id -> "ingredientIds=" + id)
-							.collect(Collectors.joining("&")));
+			putJson(
+					"/api/pantry",
+					"{\"ingredientIds\":[" + waterId + "," + oilId + "," + saltId + "]}");
 		}
 	}
 

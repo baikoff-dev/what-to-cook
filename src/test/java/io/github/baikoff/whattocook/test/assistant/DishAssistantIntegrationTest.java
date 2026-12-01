@@ -25,25 +25,6 @@ class DishAssistantIntegrationTest extends AbstractIntegrationTest {
 	private DishRecommendationService recommendationService;
 
 	@Test
-	void assistantPageIsAvailableFromMainNavigation() throws IOException, InterruptedException {
-		var assistantResponse = get("/assistant");
-		var homeResponse = get("/");
-
-		assertThat(assistantResponse.statusCode()).isEqualTo(200);
-		assertThat(assistantResponse.body())
-				.contains("Помощник выбора")
-				.contains("Какая цель сегодня?")
-				.contains("Приготовить побыстрее")
-				.contains("Способ приготовления")
-				.contains("Какие продукты есть дома?")
-				.contains("Не знаю, предложи сам")
-				.contains("aria-current=\"page\"");
-		assertThat(homeResponse.body())
-				.contains("Помоги выбрать блюдо")
-				.contains("href=\"/assistant\"");
-	}
-
-	@Test
 	void assistantUsesProductsTimeEquipmentAndDifficulty() throws IOException, InterruptedException {
 		var paprikaId = ingredientIds("Паприка").getFirst();
 		var ovenId = recommendationService.getEquipmentOptions().stream()
@@ -83,15 +64,6 @@ class DishAssistantIntegrationTest extends AbstractIntegrationTest {
 				.extracting(recipe -> recipe.nameRu())
 				.containsExactly("Картофель, запечённый в духовке", "Шакшука");
 
-		var response = get("/assistant?ingredientIds=" + paprikaId
-				+ "&maxMinutes=50&equipmentId=" + ovenId
-				+ "&cookingMethodId=" + bakingId
-				+ "&maxDifficulty=EASY&goal=USE_PRODUCTS&mode=PREFERENCES");
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Подходящие блюда")
-				.contains("Картофель, запечённый в духовке")
-				.contains("Есть 3 из 5 обязательных продуктов");
 	}
 
 	@Test
@@ -135,16 +107,6 @@ class DishAssistantIntegrationTest extends AbstractIntegrationTest {
 		assertThat(recommendations.getFirst().reasons())
 				.contains("Рецепт добавлен в избранное")
 				.contains("Средняя личная оценка — 4,5 из 5");
-	}
-
-	@Test
-	void useProductsGoalExplainsThatProductsAreRequired() throws IOException, InterruptedException {
-		var response = get("/assistant?goal=USE_PRODUCTS&mode=PREFERENCES");
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Для цели «Использовать имеющиеся продукты» выбери хотя бы один продукт")
-				.doesNotContain("Подходящие блюда");
 	}
 
 	@Test

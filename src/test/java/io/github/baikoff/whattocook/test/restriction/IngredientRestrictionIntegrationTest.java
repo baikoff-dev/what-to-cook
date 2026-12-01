@@ -37,7 +37,7 @@ import io.github.baikoff.whattocook.recipe.domain.MeasurementUnit;
 import io.github.baikoff.whattocook.recipe.service.RecipeCatalogService;
 import io.github.baikoff.whattocook.favorite.service.RecipeFavoriteService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.RecipeMatchingService;
@@ -64,9 +64,6 @@ class IngredientRestrictionIntegrationTest extends AbstractIntegrationTest {
 					new RecipeSearchCriteria("паприка", null, null, null, null, null, null)).getFirst();
 			var matchItem = recipeMatchingService.match(java.util.List.of(paprikaId)).recipes().getFirst();
 			var details = recipeCatalogService.getRecipe(catalogItem.id());
-			var restrictionsPage = get("/preferences/restrictions");
-			var recipePage = get("/recipes/" + catalogItem.id());
-
 			assertThat(catalogItem.restrictionWarnings())
 					.singleElement()
 					.satisfies(warning -> {
@@ -77,16 +74,6 @@ class IngredientRestrictionIntegrationTest extends AbstractIntegrationTest {
 			assertThat(matchItem.restrictionWarnings()).hasSize(1);
 			assertThat(details.excludedByRestriction()).isFalse();
 			assertThat(details.restrictionWarnings()).hasSize(1);
-			assertThat(restrictionsPage.statusCode()).isEqualTo(200);
-			assertThat(restrictionsPage.body())
-					.contains("Ограничения по ингредиентам")
-					.contains("Паприка")
-					.contains("Можно редко")
-					.contains("Предупреждать");
-			assertThat(recipePage.body())
-					.contains("Обрати внимание на ограничения")
-					.contains("Паприка")
-					.contains("Можно редко");
 		} finally {
 			recipeRestrictionService.delete(paprikaId);
 		}
@@ -116,15 +103,10 @@ class IngredientRestrictionIntegrationTest extends AbstractIntegrationTest {
 					.doesNotContain(potatoRecipe.id());
 
 			var details = recipeCatalogService.getRecipe(potatoRecipe.id());
-			var response = get("/recipes/" + potatoRecipe.id());
 			assertThat(details.excludedByRestriction()).isTrue();
 			assertThat(details.restrictionWarnings())
 					.extracting(warning -> warning.ingredientName())
 					.contains("Картофель");
-			assertThat(response.statusCode()).isEqualTo(200);
-			assertThat(response.body())
-					.contains("Рецепт исключён личным правилом")
-					.contains("Не предлагать блюда с картофелем");
 		} finally {
 			recipeRestrictionService.delete(potatoId);
 			recipeFavoriteService.remove(potatoRecipe.id());
@@ -155,14 +137,4 @@ class IngredientRestrictionIntegrationTest extends AbstractIntegrationTest {
 				.satisfies(warning -> assertThat(warning.optional()).isTrue());
 	}
 
-	@Test
-	void restrictionFormExplainsMissingRequiredFields() throws IOException, InterruptedException {
-		var response = postForm("/preferences/restrictions", "");
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Правило не сохранено")
-				.contains("Выбери ингредиент")
-				.contains("Выбери режим ограничения");
-	}
 }

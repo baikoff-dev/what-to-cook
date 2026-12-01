@@ -1,8 +1,6 @@
-package io.github.baikoff.whattocook.recipe.web;
+package io.github.baikoff.whattocook.recipe.service.validation;
 
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
-import io.github.baikoff.whattocook.recipe.domain.Ingredient;
-import io.github.baikoff.whattocook.recipe.domain.Recipe;
 import io.github.baikoff.whattocook.recipe.domain.RecipeStatus;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
 
@@ -13,6 +11,7 @@ import java.util.Set;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
+import org.springframework.web.multipart.MultipartFile;
 
 @Component
 public class RecipeFormValidator implements Validator {
@@ -86,7 +85,7 @@ public class RecipeFormValidator implements Validator {
 		}
 	}
 
-	private void validateImage(org.springframework.web.multipart.MultipartFile file, String field, Errors errors) {
+	private void validateImage(MultipartFile file, String field, Errors errors) {
 		imageStorage.validationError(file)
 				.ifPresent(message -> errors.rejectValue(field, "recipe.image.invalid", message));
 	}

@@ -37,7 +37,7 @@ import io.github.baikoff.whattocook.recipe.domain.MeasurementUnit;
 import io.github.baikoff.whattocook.recipe.service.RecipeCatalogService;
 import io.github.baikoff.whattocook.favorite.service.RecipeFavoriteService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.RecipeMatchingService;
@@ -63,15 +63,4 @@ class ApplicationSmokeIntegrationTest extends AbstractIntegrationTest {
 				.containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16");
 	}
 
-	@Test
-	void homePageIsAvailable() throws IOException, InterruptedException {
-		var response = get("/");
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Что приготовить?")
-				.contains("Открыть каталог")
-				.contains("Настроить ограничения")
-				.contains("/preferences/restrictions");
-	}
 }

@@ -3,7 +3,7 @@ package io.github.baikoff.whattocook.recipe.api;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 
 import java.net.URI;
 import java.util.HashSet;

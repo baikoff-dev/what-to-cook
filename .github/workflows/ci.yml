@@ -1,0 +1,74 @@
+name: Проверки
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Настроить Java 21
+        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Разрешить запуск Maven Wrapper
+        run: chmod +x mvnw
+      - name: Запустить тесты backend
+        run: ./mvnw --batch-mode test
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Настроить Node.js 24
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Установить зависимости frontend
+        run: npm ci
+      - name: Проверить код frontend
+        run: npm run lint
+      - name: Запустить тесты frontend
+        run: npm run test
+      - name: Собрать production frontend
+        run: npm run build
+
+  containers:
+    name: Контейнеры
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Проверить полный контейнерный стек
+        shell: pwsh
+        run: ./scripts/full-stack-container-smoke.ps1
+      - name: Проверить сохранность данных и изображений
+        shell: pwsh
+        run: ./scripts/persistence-container-smoke.ps1

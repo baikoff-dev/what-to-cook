@@ -38,7 +38,7 @@ import io.github.baikoff.whattocook.recipe.domain.MeasurementUnit;
 import io.github.baikoff.whattocook.recipe.service.RecipeCatalogService;
 import io.github.baikoff.whattocook.favorite.service.RecipeFavoriteService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.RecipeMatchingService;
@@ -53,22 +53,6 @@ import io.github.baikoff.whattocook.restriction.domain.RestrictionMode;
 import io.github.baikoff.whattocook.test.support.AbstractIntegrationTest;
 
 class RecipeCatalogIntegrationTest extends AbstractIntegrationTest {
-
-	@Test
-	void catalogPageShowsSeededRecipes() throws IOException, InterruptedException {
-		var response = get("/recipes");
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Найдено рецептов: 15")
-				.contains("Ограничения")
-				.contains("/preferences/restrictions")
-				.contains("Гречка с тушёной курицей")
-				.contains("Картофель, запечённый в духовке")
-				.contains("Рис с овощами в мультиварке")
-				.contains("Классические сырники")
-				.contains("Шакшука");
-	}
 
 	@Test
 	void catalogSearchMatchesNamesAndIngredientsIgnoringCase() {
@@ -206,88 +190,6 @@ class RecipeCatalogIntegrationTest extends AbstractIntegrationTest {
 					assertThat(recipe.cuisine()).isEqualTo("Восточнославянская");
 					assertThat(recipe.origin()).isEqualTo("Личный");
 				});
-	}
-
-	@Test
-	void catalogPageKeepsSearchParametersAndExplainsEmptyResult() throws IOException, InterruptedException {
-		var searchResponse = get("/recipes?query=Buckwheat");
-		var emptyResponse = get("/recipes?maxMinutes=2");
-
-		assertThat(searchResponse.statusCode()).isEqualTo(200);
-		assertThat(searchResponse.body())
-				.contains("Найдено рецептов: 1")
-				.contains("value=\"Buckwheat\"")
-				.contains("Гречка с тушёной курицей")
-				.doesNotContain("Картофель, запечённый в духовке");
-		assertThat(emptyResponse.statusCode()).isEqualTo(200);
-		assertThat(emptyResponse.body())
-				.contains("Найдено рецептов: 0")
-				.contains("По заданным условиям рецепты не найдены")
-				.contains("Сбросить");
-	}
-
-	@Test
-	void recipePageShowsIngredientsAndSteps() throws IOException, InterruptedException {
-		var recipe = recipeCatalogService.getCatalog()
-				.stream()
-				.filter(item -> item.nameRu().equals("Гречка с тушёной курицей"))
-				.findFirst()
-				.orElseThrow();
-
-		var response = get("/recipes/" + recipe.id());
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Куриное филе")
-				.contains("300")
-				.contains("Тушение")
-				.contains("Промыть гречку");
-	}
-
-	@Test
-	void recipePageRecalculatesIngredientsForSelectedServings() throws IOException, InterruptedException {
-		var recipe = recipeCatalogService.getCatalog()
-				.stream()
-				.filter(item -> item.nameRu().equals("Гречка с тушёной курицей"))
-				.findFirst()
-				.orElseThrow();
-
-		var recalculatedRecipe = recipeCatalogService.getRecipe(recipe.id(), 3);
-		var chicken = recalculatedRecipe.ingredients()
-				.stream()
-				.filter(ingredient -> ingredient.name().equals("Куриное филе"))
-				.findFirst()
-				.orElseThrow();
-		var response = get("/recipes/" + recipe.id() + "?servings=3");
-
-		assertThat(recalculatedRecipe.baseServings()).isEqualTo(2);
-		assertThat(recalculatedRecipe.servings()).isEqualTo(3);
-		assertThat(chicken.amount()).isEqualTo("450");
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body())
-				.contains("Пересчитано на 3 порц.")
-				.contains("value=\"3\"")
-				.contains("450");
-	}
-
-	@Test
-	void recipePageShowsErrorForUnsupportedServingCount() throws IOException, InterruptedException {
-		var recipeId = recipeCatalogService.getCatalog().getFirst().id();
-
-		var response = get("/recipes/" + recipeId + "?servings=0");
-
-		assertThat(response.statusCode()).isEqualTo(200);
-		assertThat(response.body()).contains("Количество порций должно быть от 1 до 100");
-	}
-
-	@Test
-	void missingRecipeReturnsCustomNotFoundPage() throws IOException, InterruptedException {
-		var response = get("/recipes/999999");
-
-		assertThat(response.statusCode()).isEqualTo(404);
-		assertThat(response.body())
-				.contains("Рецепт не найден")
-				.contains("Вернуться в каталог");
 	}
 
 	@Test

@@ -70,7 +70,7 @@ class BundledRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 	private void assertCoversAreAvailable(List<ExpectedCover> expectedCovers)
 			throws IOException, InterruptedException {
 		var recipes = recipeCatalogService.getCatalog();
-		var catalogResponse = get("/recipes");
+		var catalogResponse = get("/api/recipes");
 
 		assertThat(catalogResponse.statusCode()).isEqualTo(200);
 		for (var expectedCover : expectedCovers) {
@@ -81,7 +81,7 @@ class BundledRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 			var imageResponse = get(expectedCover.publicUrl());
 
 			assertThat(recipe.mainImageUrl()).isEqualTo(expectedCover.publicUrl());
-			assertThat(catalogResponse.body()).contains("src=\"" + expectedCover.publicUrl() + "\"");
+			assertThat(catalogResponse.body()).contains("\"coverUrl\":\"" + expectedCover.publicUrl() + "\"");
 			assertThat(imageResponse.statusCode()).isEqualTo(200);
 			assertThat(imageResponse.headers().firstValue("Content-Type"))
 					.hasValueSatisfying(contentType -> assertThat(contentType).startsWith("image/jpeg"));
@@ -102,13 +102,13 @@ class BundledRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 			recipe.setMainImagePath(BUNDLED_IMAGE_PATH);
 			recipeRepository.saveAndFlush(recipe);
 
-			var catalogResponse = get("/recipes");
-			var detailsResponse = get("/recipes/" + recipe.getId());
+			var catalogResponse = get("/api/recipes");
+			var detailsResponse = get("/api/recipes/" + recipe.getId());
 
 			assertThat(catalogResponse.statusCode()).isEqualTo(200);
-			assertThat(catalogResponse.body()).contains("src=\"" + PUBLIC_IMAGE_URL + "\"");
+			assertThat(catalogResponse.body()).contains("\"coverUrl\":\"" + PUBLIC_IMAGE_URL + "\"");
 			assertThat(detailsResponse.statusCode()).isEqualTo(200);
-			assertThat(detailsResponse.body()).contains("src=\"" + PUBLIC_IMAGE_URL + "\"");
+			assertThat(detailsResponse.body()).contains("\"coverUrl\":\"" + PUBLIC_IMAGE_URL + "\"");
 		} finally {
 			var savedRecipe = recipeRepository.findById(recipe.getId()).orElseThrow();
 			savedRecipe.setMainImagePath(originalImagePath);

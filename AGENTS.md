@@ -38,10 +38,14 @@
 
 - Тесты в Windows: `.\mvnw.cmd test`
 - Запуск в Windows: `.\mvnw.cmd spring-boot:run`
-- Запуск базы: `docker compose up -d`
+- Запуск базы: `docker compose up -d postgres`
 - Состояние базы: `docker compose ps`
 - Логи базы: `docker compose logs postgres`
-- Остановка базы: `docker compose stop`
+- Остановка базы: `docker compose stop postgres`
+- Проверка backend-контейнера: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\backend-container-smoke.ps1`
+- Проверка полного контейнерного стека: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\full-stack-container-smoke.ps1`
+- Проверка сохранности данных и изображений: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\persistence-container-smoke.ps1`
+- Проверка контракта GitHub Actions: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\ci-workflow-smoke.ps1`
 - Тесты в Unix: `./mvnw test`
 - Запуск в Unix: `./mvnw spring-boot:run`
 - Установка frontend-зависимостей в Windows: `cd frontend; npm.cmd install`

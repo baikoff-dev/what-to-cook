@@ -31,14 +31,13 @@ import { PantrySettingsPage } from '@/features/pantry/components/pantry-settings
 import { RecipeCatalogSection } from '@/features/recipes/components/recipe-catalog-section'
 import { RecipeDetailsPage } from '@/features/recipes/components/recipe-details-page'
 import { IngredientRestrictionsPage } from '@/features/restrictions/components/ingredient-restrictions-page'
-import { backendUrl } from '@/lib/backend-url'
 
 const foundations = [
   {
     icon: MonitorSmartphone,
     title: 'Самостоятельный frontend',
     description:
-      'React, TypeScript и Vite развиваются отдельно от серверных HTML-шаблонов.',
+      'React, TypeScript и Vite образуют единственный веб-интерфейс приложения.',
   },
   {
     icon: Server,
@@ -95,7 +94,7 @@ function HomePage() {
           <div className="relative mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-28">
             <div className="max-w-3xl">
               <Badge className="mb-6" variant="outline">
-                Новый клиент приложения
+                Основной клиент приложения
               </Badge>
               <h1 className="font-heading text-5xl leading-[0.98] font-semibold tracking-[-0.055em] text-balance sm:text-6xl lg:text-7xl">
                 Выбирай блюдо,
@@ -112,9 +111,6 @@ function HomePage() {
                     <ArrowUpRight aria-hidden="true" data-icon="inline-end" />
                   </a>
                 </Button>
-                <Button asChild size="lg" variant="outline">
-                  <a href={backendUrl('/')}>Открыть прежнюю версию</a>
-                </Button>
               </div>
             </div>
 
@@ -125,13 +121,12 @@ function HomePage() {
                   <Badge variant="secondary">Frontend</Badge>
                   <span className="flex items-center gap-2 text-sm text-muted-foreground">
                     <span className="size-2 rounded-full bg-emerald-600" />
-                    Готов к разработке
+                    Готов к работе
                   </span>
                 </div>
                 <CardTitle className="text-2xl">Технический фундамент</CardTitle>
                 <CardDescription className="text-base leading-7">
-                  Независимая сборка интерфейса без изменения работающей версии
-                  приложения.
+                  Независимая сборка React-интерфейса поверх REST API приложения.
                 </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-3">
@@ -165,7 +160,7 @@ function HomePage() {
                 Архитектурная граница
               </p>
               <h2 className="font-heading text-3xl font-semibold tracking-tight sm:text-4xl">
-                Новый интерфейс, прежняя бизнес-логика
+                Современный интерфейс, единая бизнес-логика
               </h2>
             </div>
 

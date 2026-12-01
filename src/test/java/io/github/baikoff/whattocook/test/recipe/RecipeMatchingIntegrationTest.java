@@ -37,7 +37,7 @@ import io.github.baikoff.whattocook.recipe.domain.MeasurementUnit;
 import io.github.baikoff.whattocook.recipe.service.RecipeCatalogService;
 import io.github.baikoff.whattocook.favorite.service.RecipeFavoriteService;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
-import io.github.baikoff.whattocook.recipe.web.RecipeFormValidator;
+import io.github.baikoff.whattocook.recipe.service.validation.RecipeFormValidator;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.service.RecipeManagementService;
 import io.github.baikoff.whattocook.recipe.service.RecipeMatchingService;
@@ -117,24 +117,4 @@ class RecipeMatchingIntegrationTest extends AbstractIntegrationTest {
 		assertThat(recipeMatchingService.match(java.util.List.of(requiredIngredientId)).recipes()).isEmpty();
 	}
 
-	@Test
-	void matchingPagePromptsForProductsAndDisplaysCalculatedResults() throws IOException, InterruptedException {
-		var paprikaId = ingredientIds("Паприка").getFirst();
-
-		var emptyResponse = get("/recipes/match");
-		var matchingResponse = get("/recipes/match?ingredientIds=" + paprikaId);
-
-		assertThat(emptyResponse.statusCode()).isEqualTo(200);
-		assertThat(emptyResponse.body())
-				.contains("Выбери хотя бы один продукт")
-				.contains("Найти продукт в списке");
-		assertThat(matchingResponse.statusCode()).isEqualTo(200);
-		assertThat(matchingResponse.body())
-				.contains("Результаты подбора")
-				.contains("Картофель, запечённый в духовке")
-				.contains("Не хватает:")
-				.contains("aria-valuenow")
-				.doesNotContain("Гречка с тушёной курицей")
-				.doesNotContain("Рис с овощами в мультиварке");
-	}
 }

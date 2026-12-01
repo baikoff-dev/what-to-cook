@@ -17,8 +17,8 @@
 
 - Java 21;
 - Spring Boot и Maven;
-- Spring MVC и Thymeleaf на время постепенного переноса интерфейса;
-- отдельный frontend на React, TypeScript и Vite;
+- основной frontend на React, TypeScript и Vite;
+- Spring Web MVC для REST API;
 - Tailwind CSS и компоненты shadcn/ui;
 - PostgreSQL в Docker;
 - Spring Data JPA и Flyway;
@@ -29,7 +29,7 @@ Maven group: `io.github.baikoff`. Базовый Java-пакет:
 `io.github.baikoff.whattocook`.
 
 Backend разрабатывается как модульный монолит. Бизнес-логика не должна
-находиться в контроллерах, HTML-шаблонах или React-компонентах. Frontend
+находиться в REST-контроллерах или React-компонентах. Frontend
 собирается независимо и обращается к backend через REST API.
 
 React-маршрут `/assistant` поддерживает случайный подбор и форму предпочтений.
@@ -267,7 +267,9 @@ React-страница обновляет правила и их количес�
 6. Диалоговый помощник выбора блюда.
 7. Telegram-бот на общей бизнес-логике.
 8. Расширение сценариев Telegram-бота.
-9. Постепенный переход на отдельный React-интерфейс.
+9. Переход на отдельный React-интерфейс.
+10. Контейнеризация frontend и backend, автоматические проверки и переход на
+    единственный React-интерфейс.
 
 Первая полезная версия завершается после этапа поиска и подбора.
 
