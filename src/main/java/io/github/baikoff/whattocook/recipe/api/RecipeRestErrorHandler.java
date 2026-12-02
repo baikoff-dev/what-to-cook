@@ -2,6 +2,7 @@ package io.github.baikoff.whattocook.recipe.api;
 
 import io.github.baikoff.whattocook.recipe.service.RecipeConflictException;
 import io.github.baikoff.whattocook.recipe.service.RecipeNotFoundException;
+import io.github.baikoff.whattocook.shopping.service.ShoppingListItemNotFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,12 +17,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 		"io.github.baikoff.whattocook.recipe.api",
 		"io.github.baikoff.whattocook.favorite.api",
 		"io.github.baikoff.whattocook.history.api",
-		"io.github.baikoff.whattocook.restriction.api"
+		"io.github.baikoff.whattocook.restriction.api",
+		"io.github.baikoff.whattocook.shopping.api"
 })
 public class RecipeRestErrorHandler {
 
 	@ExceptionHandler(RecipeNotFoundException.class)
 	public ResponseEntity<ApiErrorResponse> handleNotFound(RecipeNotFoundException exception) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+				.body(new ApiErrorResponse(exception.getMessage()));
+	}
+
+	@ExceptionHandler(ShoppingListItemNotFoundException.class)
+	public ResponseEntity<ApiErrorResponse> handleShoppingListItemNotFound(
+			ShoppingListItemNotFoundException exception) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
 				.body(new ApiErrorResponse(exception.getMessage()));
 	}

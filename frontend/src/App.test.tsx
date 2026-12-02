@@ -182,6 +182,143 @@ describe('страница рецепта', () => {
     expect(fetchMock).toHaveBeenCalledWith('/api/recipes/1?servings=4')
   })
 
+  it('добавляет продукты на выбранное число порций и открывает список покупок', async () => {
+    window.history.replaceState(null, '', '/recipes/1')
+    const shoppingList = {
+      items: [
+        {
+          id: 1,
+          ingredientName: 'Куриное филе',
+          amount: '300',
+          unit: 'г',
+          purchased: false,
+        },
+        {
+          id: 2,
+          ingredientName: 'Гречка',
+          amount: '160',
+          unit: 'г',
+          purchased: false,
+        },
+      ],
+    }
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const url = String(input)
+
+      if (url === '/api/recipes/1') return response(recipeDetails(2, '300'))
+      if (url === '/api/shopping-list/recipes/1' && init?.method === 'POST') {
+        return response(shoppingList)
+      }
+      if (url === '/api/shopping-list') return response(shoppingList)
+      return response({})
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Добавить в список покупок' }),
+    )
+
+    expect(fetchMock).toHaveBeenCalledWith('/api/shopping-list/recipes/1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ servings: 2 }),
+    })
+    const shoppingListLink = await screen.findByRole('link', {
+      name: 'Открыть список покупок',
+    })
+    fireEvent.click(shoppingListLink)
+
+    expect(
+      await screen.findByRole('heading', { name: 'Список покупок' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Куриное филе')).toBeInTheDocument()
+    expect(screen.getByText('300 г')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/shopping-list')
+    expect(window.location.pathname).toBe('/shopping-list')
+  })
+
+  it('управляет покупками без перезагрузки страницы', async () => {
+    window.history.replaceState(null, '', '/shopping-list')
+    let items = [
+      {
+        id: 1,
+        ingredientName: 'Молоко',
+        amount: '1',
+        unit: 'л',
+        purchased: false,
+      },
+      {
+        id: 2,
+        ingredientName: 'Хлеб',
+        amount: '1',
+        unit: 'шт.',
+        purchased: false,
+      },
+    ]
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, init) => {
+      const url = String(input)
+
+      if (url === '/api/shopping-list/items/1' && init?.method === 'PUT') {
+        const request = JSON.parse(String(init.body)) as { purchased: boolean }
+        items = items
+          .map((item) =>
+            item.id === 1 ? { ...item, purchased: request.purchased } : item,
+          )
+          .sort((left, right) => Number(left.purchased) - Number(right.purchased))
+        return response({ items })
+      }
+      if (url === '/api/shopping-list/items/2' && init?.method === 'DELETE') {
+        items = items.filter((item) => item.id !== 2)
+        return response({})
+      }
+      if (url === '/api/shopping-list' && init?.method === 'DELETE') {
+        items = []
+        return response({})
+      }
+      if (url === '/api/shopping-list') return response({ items })
+      return response({})
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+
+    expect(await screen.findByText('Осталось 2 из 2')).toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: 'Отметить купленным: Молоко' }),
+    )
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('checkbox', { name: 'Отметить купленным: Молоко' }),
+      ).toBeChecked()
+    })
+    expect(screen.getByText('Осталось 1 из 2')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/shopping-list/items/1', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ purchased: true }),
+    })
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Удалить из списка: Хлеб' }),
+    )
+
+    await waitFor(() => expect(screen.queryByText('Хлеб')).not.toBeInTheDocument())
+    expect(screen.getByText('Осталось 0 из 1')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Очистить список' }))
+    expect(screen.getByText('Очистить весь список покупок?')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Да, очистить' }))
+
+    expect(await screen.findByText('Список пока пуст')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith('/api/shopping-list', {
+      method: 'DELETE',
+    })
+  })
+
   it('добавляет рецепт в избранное и удаляет его без перезагрузки страницы', async () => {
     let favorite = false
     const catalogRecipe = recipe({

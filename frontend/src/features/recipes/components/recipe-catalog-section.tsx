@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Search,
   ShoppingBasket,
+  ShoppingCart,
   ShieldAlert,
   Sparkles,
 } from 'lucide-react'
@@ -40,6 +41,7 @@ type FilterOptionsState =
 const shortcuts = [
   { icon: Sparkles, label: 'Помощник выбора', path: '/assistant' },
   { icon: ShoppingBasket, label: 'Подбор по продуктам', path: '/recipes/match' },
+  { icon: ShoppingCart, label: 'Список покупок', path: '/shopping-list' },
   { icon: PackageOpen, label: 'Кладовая', path: '/preferences/pantry' },
   { icon: Heart, label: 'Избранное', path: '/recipes/favorites' },
   { icon: History, label: 'История', path: '/recipes/history' },

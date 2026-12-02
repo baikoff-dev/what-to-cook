@@ -12,6 +12,7 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
+  ShoppingCart,
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
@@ -25,6 +26,7 @@ import {
   type RecipeDetails,
 } from '@/features/recipes/api/recipe-details'
 import { backendUrl } from '@/lib/backend-url'
+import { addRecipeToShoppingList } from '@/features/shopping/api/shopping-list'
 
 type DetailsState =
   | { status: 'loading' }
@@ -41,6 +43,9 @@ export function RecipeDetailsPage() {
   const [favoriteError, setFavoriteError] = useState<string | null>(null)
   const [archivePending, setArchivePending] = useState(false)
   const [archiveError, setArchiveError] = useState<string | null>(null)
+  const [shoppingListPending, setShoppingListPending] = useState(false)
+  const [shoppingListAdded, setShoppingListAdded] = useState(false)
+  const [shoppingListError, setShoppingListError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!Number.isInteger(id) || id < 1) {
@@ -152,6 +157,29 @@ export function RecipeDetailsPage() {
       )
     } finally {
       setArchivePending(false)
+    }
+  }
+
+  const addToShoppingList = async () => {
+    if (state.status !== 'success' || shoppingListPending) {
+      return
+    }
+
+    setShoppingListPending(true)
+    setShoppingListAdded(false)
+    setShoppingListError(null)
+
+    try {
+      await addRecipeToShoppingList(id, state.recipe.servings)
+      setShoppingListAdded(true)
+    } catch (error: unknown) {
+      setShoppingListError(
+        error instanceof Error
+          ? error.message
+          : 'Не удалось добавить продукты в список покупок',
+      )
+    } finally {
+      setShoppingListPending(false)
     }
   }
 
@@ -348,6 +376,33 @@ export function RecipeDetailsPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-6 border-t pt-5">
+              <Button
+                disabled={shoppingListPending}
+                onClick={addToShoppingList}
+                type="button"
+              >
+                <ShoppingCart aria-hidden="true" data-icon="inline-start" />
+                {shoppingListPending
+                  ? 'Добавляем...'
+                  : 'Добавить в список покупок'}
+              </Button>
+              <div aria-live="polite" className="mt-3">
+                {shoppingListAdded && (
+                  <p className="text-sm font-medium text-primary">
+                    Продукты на {recipe.servings} порц. добавлены.{' '}
+                    <Link className="underline underline-offset-4" to="/shopping-list">
+                      Открыть список покупок
+                    </Link>
+                  </p>
+                )}
+                {shoppingListError && (
+                  <p className="text-sm text-destructive" role="alert">
+                    {shoppingListError}
+                  </p>
+                )}
+              </div>
+            </div>
           </CardContent>
         </Card>
 
