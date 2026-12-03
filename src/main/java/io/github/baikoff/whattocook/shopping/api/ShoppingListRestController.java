@@ -40,6 +40,14 @@ public class ShoppingListRestController {
 		return ResponseEntity.created(URI.create("/api/shopping-list")).body(response);
 	}
 
+	@PostMapping("/items")
+	public ResponseEntity<ShoppingListResponse> addItem(
+			@Valid @RequestBody AddShoppingListItemRequest request) {
+		var response = ShoppingListResponse.from(shoppingListService.addManualItem(
+				request.ingredientName(), request.amount(), request.unit()));
+		return ResponseEntity.created(URI.create("/api/shopping-list")).body(response);
+	}
+
 	@PutMapping("/items/{itemId}")
 	public ShoppingListResponse updateItem(
 			@PathVariable long itemId,

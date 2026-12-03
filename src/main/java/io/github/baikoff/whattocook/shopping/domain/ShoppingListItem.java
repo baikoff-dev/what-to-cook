@@ -16,9 +16,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "shopping_list_items")
+@Table(
+		name = "shopping_list_items",
+		uniqueConstraints = @UniqueConstraint(
+				name = "uq_shopping_list_items_product_unit_state",
+				columnNames = {"ingredient_id", "unit", "purchased"}))
 public class ShoppingListItem {
 
 	@Id
@@ -46,15 +51,20 @@ public class ShoppingListItem {
 	}
 
 	public ShoppingListItem(Ingredient ingredient, BigDecimal amount, MeasurementUnit unit) {
+		var quantity = ShoppingQuantity.normalize(amount, unit);
 		this.ingredient = ingredient;
 		this.ingredientName = ingredient.getNameRu();
-		this.amount = amount;
-		this.unit = unit;
+		this.amount = quantity.amount();
+		this.unit = quantity.unit();
 		this.purchased = false;
 	}
 
 	public Long getId() {
 		return id;
+	}
+
+	public Long getIngredientId() {
+		return ingredient.getId();
 	}
 
 	public String getIngredientName() {
@@ -75,5 +85,12 @@ public class ShoppingListItem {
 
 	public void changePurchased(boolean purchased) {
 		this.purchased = purchased;
+	}
+
+	public void addAmount(BigDecimal additionalAmount) {
+		if (additionalAmount == null || additionalAmount.signum() <= 0) {
+			throw new IllegalArgumentException("Добавляемое количество должно быть больше нуля");
+		}
+		this.amount = this.amount.add(additionalAmount);
 	}
 }

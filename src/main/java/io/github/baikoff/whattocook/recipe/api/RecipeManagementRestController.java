@@ -82,7 +82,6 @@ public class RecipeManagementRestController {
 			@RequestPart(value = "stepImages", required = false) List<MultipartFile> stepImages) {
 		prepareStepImages(recipeForm);
 		recipeForm.setMainImage(mainImage);
-		recipeForm.setRemoveMainImage(false);
 		attachStepImages(recipeForm, stepImageIndexes, stepImages);
 		return new RecipeIdResponse(recipeManagementService.update(recipeId, recipeForm));
 	}

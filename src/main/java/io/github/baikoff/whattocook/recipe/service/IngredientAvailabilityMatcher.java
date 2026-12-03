@@ -26,6 +26,14 @@ public class IngredientAvailabilityMatcher {
 			List<RecipeIngredient> recipeIngredients,
 			Set<Long> selectedIngredientIds,
 			Set<Long> pantryIngredientIds) {
+		return match(recipeIngredients, selectedIngredientIds, pantryIngredientIds, Set.of());
+	}
+
+	public IngredientAvailabilityMatch match(
+			List<RecipeIngredient> recipeIngredients,
+			Set<Long> selectedIngredientIds,
+			Set<Long> pantryIngredientIds,
+			Set<Long> excludedSubstituteIds) {
 		var missingIngredients = new ArrayList<String>();
 		var substitutionUsages = new ArrayList<IngredientSubstitutionUsage>();
 		var pantryIngredientNames = new LinkedHashSet<String>();
@@ -50,7 +58,7 @@ public class IngredientAvailabilityMatcher {
 				continue;
 			}
 
-			var selectedSubstitution = findSubstitution(recipeIngredient, selectedIngredientIds);
+			var selectedSubstitution = findSubstitution(recipeIngredient, selectedIngredientIds, excludedSubstituteIds);
 			if (selectedSubstitution.isPresent()) {
 				matchedIngredientCount++;
 				selectedIngredientMatchCount++;
@@ -58,7 +66,7 @@ public class IngredientAvailabilityMatcher {
 				continue;
 			}
 
-			var pantrySubstitution = findSubstitution(recipeIngredient, pantryIngredientIds);
+			var pantrySubstitution = findSubstitution(recipeIngredient, pantryIngredientIds, excludedSubstituteIds);
 			if (pantrySubstitution.isPresent()) {
 				var substitution = pantrySubstitution.get();
 				matchedIngredientCount++;
@@ -85,8 +93,11 @@ public class IngredientAvailabilityMatcher {
 
 	private Optional<IngredientSubstitution> findSubstitution(
 			RecipeIngredient recipeIngredient,
-			Set<Long> availableIngredientIds) {
+			Set<Long> availableIngredientIds,
+			Set<Long> excludedSubstituteIds) {
 		return recipeIngredient.getSubstitutions().stream()
+				.filter(substitution -> !excludedSubstituteIds.contains(
+						substitution.getSubstituteIngredient().getId()))
 				.filter(substitution -> availableIngredientIds.contains(
 						substitution.getSubstituteIngredient().getId()))
 				.findFirst();

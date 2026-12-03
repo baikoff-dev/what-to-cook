@@ -186,10 +186,6 @@ function RecipeFormPage({ recipeId }: { recipeId?: number }) {
     }
   }
 
-  if (optionsState.status === 'loading' || !draft) {
-    return <FormLoading />
-  }
-
   if (optionsState.status === 'error') {
     return (
       <FormError
@@ -200,6 +196,10 @@ function RecipeFormPage({ recipeId }: { recipeId?: number }) {
         }}
       />
     )
+  }
+
+  if (optionsState.status === 'loading' || !draft) {
+    return <FormLoading />
   }
 
   const options = optionsState.options

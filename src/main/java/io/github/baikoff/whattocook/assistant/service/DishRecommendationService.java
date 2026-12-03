@@ -115,6 +115,7 @@ public class DishRecommendationService {
 		var cookingStats = cookingStats();
 		var favoriteRecipeIds = favoriteService.getFavoriteRecipeIds();
 		var restrictionPolicy = restrictionService.loadPolicy();
+		var excludedSubstituteIds = restrictionPolicy.excludedIngredientIds();
 
 		var scoredRecommendations = recipeRepository.findAllByStatusNotOrderByNameRuAsc(RecipeStatus.ARCHIVED).stream()
 				.filter(recipe -> matchesFilters(recipe, criteria))
@@ -126,6 +127,7 @@ public class DishRecommendationService {
 						criteria,
 						selectedIngredientIds,
 						pantryIngredientIds,
+						excludedSubstituteIds,
 						cookingStats.getOrDefault(evaluated.recipe().getId(), CookingStats.empty()),
 						favoriteRecipeIds.contains(evaluated.recipe().getId())))
 				.filter(scored -> selectedIngredientIds.isEmpty()
@@ -207,13 +209,15 @@ public class DishRecommendationService {
 			AssistantCriteria criteria,
 			Set<Long> selectedIngredientIds,
 			Set<Long> pantryIngredientIds,
+			Set<Long> excludedSubstituteIds,
 			CookingStats cookingStats,
 			boolean favorite) {
 		var ingredientsSpecified = !selectedIngredientIds.isEmpty();
 		var ingredientMatch = ingredientAvailabilityMatcher.match(
 				recipe.getIngredients(),
 				selectedIngredientIds,
-				pantryIngredientIds);
+				pantryIngredientIds,
+				excludedSubstituteIds);
 		var missingIngredients = ingredientsSpecified ? ingredientMatch.missingIngredients() : List.<String>of();
 		var substitutionUsages = ingredientsSpecified
 				? ingredientMatch.substitutionUsages()

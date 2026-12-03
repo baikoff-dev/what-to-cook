@@ -71,6 +71,7 @@ public class RecipeMatchingService {
 		}
 
 		var policy = restrictionService.loadPolicy();
+		var excludedSubstituteIds = policy.excludedIngredientIds();
 		var pantryIngredientIds = pantryService.getIngredientIds();
 		var recipes = recipeRepository.findAllByStatusNotOrderByNameRuAsc(RecipeStatus.ARCHIVED)
 				.stream()
@@ -80,6 +81,7 @@ public class RecipeMatchingService {
 						evaluated.recipe(),
 						selectedIds,
 						pantryIngredientIds,
+						excludedSubstituteIds,
 						evaluated.restriction().warnings()))
 				.filter(candidate -> candidate.selectedIngredientMatchCount() > 0)
 				.map(MatchCandidate::result)
@@ -105,11 +107,13 @@ public class RecipeMatchingService {
 			Recipe recipe,
 			Set<Long> selectedIds,
 			Set<Long> pantryIngredientIds,
+			Set<Long> excludedSubstituteIds,
 			List<RestrictionWarning> restrictionWarnings) {
 		var ingredientMatch = ingredientAvailabilityMatcher.match(
 				recipe.getIngredients(),
 				selectedIds,
-				pantryIngredientIds);
+				pantryIngredientIds,
+				excludedSubstituteIds);
 
 		var result = new RecipeMatchResult(
 				recipe.getId(),

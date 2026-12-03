@@ -17,12 +17,15 @@ public class TelegramUpdateHandler {
 
 	private final Set<Long> allowedUserIds;
 	private final TelegramRecommendationService recommendationService;
+	private final TelegramShoppingListService shoppingListService;
 
 	public TelegramUpdateHandler(
 			Set<Long> allowedUserIds,
-			TelegramRecommendationService recommendationService) {
+			TelegramRecommendationService recommendationService,
+			TelegramShoppingListService shoppingListService) {
 		this.allowedUserIds = Set.copyOf(allowedUserIds);
 		this.recommendationService = recommendationService;
+		this.shoppingListService = shoppingListService;
 	}
 
 	public Optional<TelegramOutgoingMessage> handle(TelegramUpdate update) {
@@ -31,21 +34,52 @@ public class TelegramUpdateHandler {
 		}
 		if (isStartCommand(update.text())) {
 			recommendationService.cancelProductSelection(update.chatId());
+			shoppingListService.cancelManualItem(update.chatId());
 			return Optional.of(startMessage(update.chatId()));
 		}
+		if (isShoppingCommand(update.text())) {
+			recommendationService.cancelProductSelection(update.chatId());
+			shoppingListService.cancelManualItem(update.chatId());
+			return Optional.of(shoppingListService.show(update.chatId()));
+		}
+		if (TelegramShoppingListService.SHOW_CALLBACK.equals(update.callbackData())) {
+			recommendationService.cancelProductSelection(update.chatId());
+			shoppingListService.cancelManualItem(update.chatId());
+			return Optional.of(shoppingListService.show(update.chatId()));
+		}
+		if (TelegramShoppingListService.ADD_CALLBACK.equals(update.callbackData())) {
+			recommendationService.cancelProductSelection(update.chatId());
+			return Optional.of(shoppingListService.beginManualItem(update.chatId()));
+		}
+		if (shoppingListService.supportsUnitSelection(update.callbackData())) {
+			return Optional.of(shoppingListService.selectManualUnit(update.chatId(), update.callbackData()));
+		}
+		if (shoppingListService.supports(update.callbackData()) && update.messageId() != null) {
+			return Optional.of(shoppingListService.toggle(
+					update.chatId(),
+					update.messageId(),
+					update.callbackData()));
+		}
 		if (TelegramRecommendationService.SURPRISE_CALLBACK.equals(update.callbackData())) {
+			shoppingListService.cancelManualItem(update.chatId());
 			return Optional.of(recommendationService.surprise(update.chatId()));
 		}
 		if (TelegramRecommendationService.SELECT_PRODUCTS_CALLBACK.equals(update.callbackData())
 				|| TelegramRecommendationService.CHANGE_PRODUCTS_CALLBACK.equals(update.callbackData())) {
+			shoppingListService.cancelManualItem(update.chatId());
 			return Optional.of(recommendationService.beginProductSelection(update.chatId()));
 		}
 		if (TelegramRecommendationService.NEXT_PRODUCT_CALLBACK.equals(update.callbackData())) {
+			shoppingListService.cancelManualItem(update.chatId());
 			return Optional.of(recommendationService.nextProductRecommendation(update.chatId()));
 		}
 		if (TelegramRecommendationService.MENU_CALLBACK.equals(update.callbackData())) {
 			recommendationService.cancelProductSelection(update.chatId());
+			shoppingListService.cancelManualItem(update.chatId());
 			return Optional.of(startMessage(update.chatId()));
+		}
+		if (shoppingListService.awaitsManualInput(update.chatId()) && update.text() != null) {
+			return Optional.of(shoppingListService.acceptManualInput(update.chatId(), update.text()));
 		}
 		if (recommendationService.awaitsProductInput(update.chatId()) && hasText(update.text())) {
 			return Optional.of(recommendationService.recommendByProducts(update.chatId(), update.text()));
@@ -63,7 +97,10 @@ public class TelegramUpdateHandler {
 								TelegramRecommendationService.SURPRISE_CALLBACK),
 						new TelegramButton(
 								"Подобрать по продуктам",
-								TelegramRecommendationService.SELECT_PRODUCTS_CALLBACK)));
+								TelegramRecommendationService.SELECT_PRODUCTS_CALLBACK),
+						new TelegramButton(
+								"🛒 Список покупок",
+								TelegramShoppingListService.SHOW_CALLBACK)));
 	}
 
 	private boolean hasText(String text) {
@@ -71,10 +108,18 @@ public class TelegramUpdateHandler {
 	}
 
 	private boolean isStartCommand(String text) {
+		return isCommand(text, "/start");
+	}
+
+	private boolean isShoppingCommand(String text) {
+		return isCommand(text, "/shopping");
+	}
+
+	private boolean isCommand(String text, String expectedCommand) {
 		if (text == null || text.isBlank()) {
 			return false;
 		}
 		var command = text.strip().split("\\s+", 2)[0];
-		return command.equals("/start") || command.startsWith("/start@");
+		return command.equals(expectedCommand) || command.startsWith(expectedCommand + "@");
 	}
 }

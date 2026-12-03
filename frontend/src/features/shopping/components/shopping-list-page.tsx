@@ -12,13 +12,16 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import {
+  addManualShoppingItem,
   clearShoppingList,
   deleteShoppingListItem,
   loadShoppingList,
   setShoppingListItemPurchased,
   type ShoppingList,
   type ShoppingListItem,
+  type ManualShoppingItem,
 } from '@/features/shopping/api/shopping-list'
+import { ManualShoppingItemForm } from './manual-shopping-item-form'
 
 type ShoppingListState =
   | { status: 'loading' }
@@ -32,6 +35,8 @@ export function ShoppingListPage() {
   const [clearing, setClearing] = useState(false)
   const [confirmingClear, setConfirmingClear] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [adding, setAdding] = useState(false)
+  const busy = pendingItemId !== null || clearing || adding
 
   useEffect(() => {
     let active = true
@@ -63,7 +68,7 @@ export function ShoppingListPage() {
   }
 
   const updatePurchased = async (item: ShoppingListItem) => {
-    if (pendingItemId !== null) return
+    if (busy) return
 
     setPendingItemId(item.id)
     setActionError(null)
@@ -80,7 +85,7 @@ export function ShoppingListPage() {
   }
 
   const deleteItem = async (item: ShoppingListItem) => {
-    if (state.status !== 'success' || pendingItemId !== null) return
+    if (state.status !== 'success' || busy) return
 
     setPendingItemId(item.id)
     setActionError(null)
@@ -102,7 +107,7 @@ export function ShoppingListPage() {
   }
 
   const clearList = async () => {
-    if (clearing) return
+    if (busy) return
 
     setClearing(true)
     setActionError(null)
@@ -116,6 +121,18 @@ export function ShoppingListPage() {
       )
     } finally {
       setClearing(false)
+    }
+  }
+
+  const addItem = async (input: ManualShoppingItem) => {
+    setAdding(true)
+    setActionError(null)
+    try {
+      const list = await addManualShoppingItem(input)
+      setState({ status: 'success', list })
+      setConfirmingClear(false)
+    } finally {
+      setAdding(false)
     }
   }
 
@@ -143,8 +160,7 @@ export function ShoppingListPage() {
             Список покупок
           </h1>
           <p className="mt-4 text-lg leading-8 text-muted-foreground">
-            Здесь собраны обязательные продукты из выбранных рецептов без того,
-            что уже отмечено в базовой кладовой.
+            Продукты из рецептов и дополнительные покупки.
           </p>
         </div>
         {state.status === 'success' && (
@@ -153,6 +169,12 @@ export function ShoppingListPage() {
           </Badge>
         )}
       </header>
+
+      <ManualShoppingItemForm
+        disabled={state.status !== 'success' || busy}
+        pending={adding}
+        onAdd={addItem}
+      />
 
       <section aria-live="polite" className="mt-8">
         {state.status === 'loading' && <ShoppingListLoading />}
@@ -177,7 +199,7 @@ export function ShoppingListPage() {
                           aria-label={`Отметить купленным: ${item.ingredientName}`}
                           checked={item.purchased}
                           className="size-5 shrink-0 accent-primary"
-                          disabled={pendingItemId !== null || clearing}
+                          disabled={busy}
                           onChange={() => void updatePurchased(item)}
                           type="checkbox"
                         />
@@ -202,7 +224,7 @@ export function ShoppingListPage() {
                       </strong>
                       <Button
                         aria-label={`Удалить из списка: ${item.ingredientName}`}
-                        disabled={pendingItemId !== null || clearing}
+                        disabled={busy}
                         onClick={() => void deleteItem(item)}
                         size="icon-sm"
                         type="button"
@@ -219,7 +241,7 @@ export function ShoppingListPage() {
             <div className="mt-5 flex flex-col items-start gap-3">
               {!confirmingClear ? (
                 <Button
-                  disabled={pendingItemId !== null}
+                  disabled={busy}
                   onClick={() => setConfirmingClear(true)}
                   type="button"
                   variant="destructive"
@@ -232,7 +254,7 @@ export function ShoppingListPage() {
                   <p className="font-medium">Очистить весь список покупок?</p>
                   <div className="flex gap-2">
                     <Button
-                      disabled={clearing}
+                      disabled={busy}
                       onClick={() => setConfirmingClear(false)}
                       type="button"
                       variant="outline"
@@ -240,7 +262,7 @@ export function ShoppingListPage() {
                       Отмена
                     </Button>
                     <Button
-                      disabled={clearing}
+                      disabled={busy}
                       onClick={() => void clearList()}
                       type="button"
                       variant="destructive"
@@ -282,7 +304,7 @@ function ShoppingListEmpty() {
       </span>
       <h2 className="mt-5 font-heading text-2xl font-semibold">Список пока пуст</h2>
       <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
-        Открой рецепт, выбери количество порций и добавь продукты в список.
+        Добавь продукт вручную или выбери рецепт.
       </p>
       <Button asChild className="mt-6">
         <Link to="/#recipes">Выбрать рецепт</Link>

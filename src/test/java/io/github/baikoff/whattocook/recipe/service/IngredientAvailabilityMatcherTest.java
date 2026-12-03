@@ -11,6 +11,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import io.github.baikoff.whattocook.recipe.domain.Ingredient;
 import io.github.baikoff.whattocook.recipe.domain.IngredientSubstitution;
@@ -125,6 +126,42 @@ class IngredientAvailabilityMatcherTest {
 		assertThat(result.substitutionUsages()).singleElement()
 				.extracting(usage -> usage.substituteIngredientName())
 				.isEqualTo("Растительное масло");
+	}
+
+	@ParameterizedTest
+	@ValueSource(booleans = {false, true})
+	@DisplayName("Исключённая замена не учитывается ни в выбранных продуктах, ни в кладовой")
+	void excludedSubstitutionDoesNotSatisfyRequiredIngredient(boolean fromPantry) {
+		var recipeIngredient = recipeIngredient(
+				ingredient(1L, "Шаосинское вино"),
+				substitution(ingredient(2L, "Сухой херес"), SubstitutionType.CLOSE));
+		var selected = fromPantry ? Set.<Long>of() : Set.of(2L);
+		var pantry = fromPantry ? Set.of(2L) : Set.<Long>of();
+
+		var result = matcher.match(List.of(recipeIngredient), selected, pantry, Set.of(2L));
+
+		assertThat(result.matchedIngredientCount()).isZero();
+		assertThat(result.selectedIngredientMatchCount()).isZero();
+		assertThat(result.matchPercentage()).isZero();
+		assertThat(result.missingIngredients()).containsExactly("Шаосинское вино");
+		assertThat(result.substitutionUsages()).isEmpty();
+		assertThat(result.pantryIngredientNames()).isEmpty();
+	}
+
+	@Test
+	@DisplayName("После исключённой замены выбирается следующая доступная")
+	void choosesAllowedAlternativeAfterExcludedSubstitution() {
+		var recipeIngredient = recipeIngredient(
+				ingredient(1L, "Арахисовое масло"),
+				substitution(ingredient(2L, "Растительное масло"), SubstitutionType.CLOSE),
+				substitution(ingredient(3L, "Оливковое масло"), SubstitutionType.ADAPTED));
+
+		var result = matcher.match(List.of(recipeIngredient), Set.of(2L, 3L), Set.of(), Set.of(2L));
+
+		assertThat(result.matchPercentage()).isEqualTo(100);
+		assertThat(result.substitutionUsages()).singleElement()
+				.extracting(usage -> usage.substituteIngredientName())
+				.isEqualTo("Оливковое масло");
 	}
 
 	private RecipeIngredient recipeIngredient(

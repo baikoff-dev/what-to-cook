@@ -174,8 +174,9 @@ public class TelegramRecommendationService {
 				.append("🍽 ")
 				.append(recommendation.nameRu())
 				.append("\n\n");
-		if (recommendation.description() != null && !recommendation.description().isBlank()) {
-			text.append(recommendation.description().strip()).append("\n\n");
+		var restrictionSummary = restrictionSummary(recommendation.restrictionWarnings());
+		if (!restrictionSummary.isBlank()) {
+			text.append(restrictionSummary).append("\n\n");
 		}
 		text.append("⏱ ")
 				.append(recommendation.totalMinutes())
@@ -188,9 +189,8 @@ public class TelegramRecommendationService {
 			text.append("\n").append(ingredientsSummary);
 		}
 
-		var restrictionSummary = restrictionSummary(recommendation.restrictionWarnings());
-		if (!restrictionSummary.isBlank()) {
-			text.append("\n").append(restrictionSummary);
+		if (recommendation.description() != null && !recommendation.description().isBlank()) {
+			text.append("\n\n").append(recommendation.description().strip());
 		}
 
 		var photo = imageContentReader.read(recommendation.mainImageUrl())

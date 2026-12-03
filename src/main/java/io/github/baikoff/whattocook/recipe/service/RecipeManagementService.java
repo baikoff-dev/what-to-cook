@@ -3,14 +3,12 @@ package io.github.baikoff.whattocook.recipe.service;
 import io.github.baikoff.whattocook.image.storage.RecipeImageStorage;
 import io.github.baikoff.whattocook.recipe.domain.CookingMethod;
 import io.github.baikoff.whattocook.recipe.domain.Equipment;
-import io.github.baikoff.whattocook.recipe.domain.Ingredient;
 import io.github.baikoff.whattocook.recipe.domain.Recipe;
 import io.github.baikoff.whattocook.recipe.domain.RecipeIngredient;
 import io.github.baikoff.whattocook.recipe.domain.RecipeStatus;
 import io.github.baikoff.whattocook.recipe.repository.CookingMethodRepository;
 import io.github.baikoff.whattocook.recipe.repository.CuisineRepository;
 import io.github.baikoff.whattocook.recipe.repository.EquipmentRepository;
-import io.github.baikoff.whattocook.recipe.repository.IngredientRepository;
 import io.github.baikoff.whattocook.recipe.repository.RecipeRepository;
 import io.github.baikoff.whattocook.recipe.service.model.RecipeForm;
 import io.github.baikoff.whattocook.recipe.service.model.SelectionOption;
@@ -29,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class RecipeManagementService {
 
 	private final RecipeRepository recipeRepository;
-	private final IngredientRepository ingredientRepository;
+	private final IngredientCatalogService ingredientCatalogService;
 	private final EquipmentRepository equipmentRepository;
 	private final CookingMethodRepository cookingMethodRepository;
 	private final CuisineRepository cuisineRepository;
@@ -37,13 +35,13 @@ public class RecipeManagementService {
 
 	public RecipeManagementService(
 			RecipeRepository recipeRepository,
-			IngredientRepository ingredientRepository,
+			IngredientCatalogService ingredientCatalogService,
 			EquipmentRepository equipmentRepository,
 			CookingMethodRepository cookingMethodRepository,
 			CuisineRepository cuisineRepository,
 			RecipeImageStorage imageStorage) {
 		this.recipeRepository = recipeRepository;
-		this.ingredientRepository = ingredientRepository;
+		this.ingredientCatalogService = ingredientCatalogService;
 		this.equipmentRepository = equipmentRepository;
 		this.cookingMethodRepository = cookingMethodRepository;
 		this.cuisineRepository = cuisineRepository;
@@ -208,7 +206,7 @@ public class RecipeManagementService {
 		for (int index = 0; index < form.getIngredients().size(); index++) {
 			var row = form.getIngredients().get(index);
 			var ingredientName = normalizeRequired(row.getName());
-			var ingredient = findOrCreateIngredient(ingredientName);
+			var ingredient = ingredientCatalogService.findOrCreate(ingredientName);
 			var recipeIngredient = recipe.addIngredient(
 					ingredient,
 					row.getAmount(),
@@ -229,7 +227,7 @@ public class RecipeManagementService {
 			}
 
 			var substituteName = normalizeRequired(row.getSubstituteIngredientName());
-			var substitute = findOrCreateIngredient(substituteName);
+			var substitute = ingredientCatalogService.findOrCreate(substituteName);
 			var sortOrder = substitutionOrderByIngredient.merge(originalKey, 1, Integer::sum);
 			recipeIngredient.addSubstitution(
 					substitute,
@@ -285,14 +283,6 @@ public class RecipeManagementService {
 	private Recipe findRecipe(long recipeId) {
 		return recipeRepository.findById(recipeId)
 				.orElseThrow(() -> new RecipeNotFoundException(recipeId));
-	}
-
-	private Ingredient findOrCreateIngredient(String ingredientName) {
-		return ingredientRepository.findByNameRuIgnoreCase(ingredientName)
-				.orElseGet(() -> ingredientRepository.save(
-						new Ingredient(
-								"USER_" + UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT),
-								ingredientName)));
 	}
 
 	private String normalizeName(String value) {

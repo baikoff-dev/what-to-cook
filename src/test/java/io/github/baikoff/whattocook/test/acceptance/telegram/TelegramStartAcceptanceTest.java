@@ -44,7 +44,7 @@ class TelegramStartAcceptanceTest extends AbstractIntegrationTest {
 	}
 
 	@Test
-	@DisplayName("Команда /start показывает приветствие и кнопку «Удиви меня»")
+	@DisplayName("Команда /start показывает приветствие и основные действия")
 	void startCommandShowsWelcomeAndSurpriseButton() throws InterruptedException {
 		assertThat(TELEGRAM_API.awaitOutgoingMessage(Duration.ofSeconds(5)))
 				.as("Приложение должно ответить на обновление Telegram")
@@ -54,7 +54,9 @@ class TelegramStartAcceptanceTest extends AbstractIntegrationTest {
 				.contains("\"chat_id\":42")
 				.contains("Что приготовить?")
 				.contains("Удиви меня")
-				.contains("\"callback_data\":\"SURPRISE\"");
+				.contains("\"callback_data\":\"SURPRISE\"")
+				.contains("Список покупок")
+				.contains("\"callback_data\":\"SHOPPING_LIST\"");
 	}
 
 	private static final class FakeTelegramApi {

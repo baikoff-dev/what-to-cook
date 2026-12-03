@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import io.github.baikoff.whattocook.recipe.repository.RecipeRepository;
@@ -269,6 +270,52 @@ class RecipeManagementRestAcceptanceTest extends AbstractIntegrationTest {
 			if (recipeId != null && recipeRepository.existsById(recipeId)) {
 				recipeRepository.deleteById(recipeId);
 			}
+		}
+	}
+
+	@Test
+	@DisplayName("При загрузке изображения шага сохраняется удаление обложки в той же форме")
+	void apiRemovesCoverWhileUploadingStepImage() throws IOException, InterruptedException {
+		var form = validRecipeForm();
+		form.setMainImage(validPng());
+		var recipeId = recipeManagementService.create(form);
+		var imagePaths = new java.util.ArrayList<String>();
+		try {
+			var savedForm = recipeManagementService.getForm(recipeId);
+			var originalCover = savedForm.getExistingMainImagePath();
+			imagePaths.add(originalCover);
+			assertThat(java.nio.file.Files.exists(
+					recipeImageStorage.getRootDirectory().resolve(originalCover))).isTrue();
+
+			var response = sendStepImageMultipart(
+					"PUT",
+					"/api/recipes/" + recipeId,
+					updateRequest(
+							savedForm.getVersion(),
+							savedForm.getSteps().getFirst().getId(),
+							savedForm.getEquipmentIds().getFirst(),
+							savedForm.getCookingMethodIds().getFirst(),
+							savedForm.getCuisineId(),
+							true),
+					validPng().getBytes());
+
+			assertThat(response.statusCode()).isEqualTo(200);
+			var editResponse = get("/api/recipes/" + recipeId + "/edit");
+			assertThat(editResponse.statusCode()).isEqualTo(200);
+			var updatedRecipe = objectMapper.readTree(editResponse.body());
+			assertThat(updatedRecipe.path("steps").get(0).path("imageUrl").asText())
+					.startsWith("/user-images/recipes/" + recipeId + "/");
+			assertThat(updatedRecipe.path("mainImageUrl").isNull())
+					.as("Удалённая обложка не должна восстановиться при загрузке изображения шага")
+					.isTrue();
+			assertThat(java.nio.file.Files.exists(
+					recipeImageStorage.getRootDirectory().resolve(originalCover))).isFalse();
+		} finally {
+			var savedForm = recipeManagementService.getForm(recipeId);
+			savedForm.getSteps().forEach(step -> imagePaths.add(step.getExistingImagePath()));
+			imagePaths.add(savedForm.getExistingMainImagePath());
+			recipeRepository.deleteById(recipeId);
+			imagePaths.forEach(recipeImageStorage::deleteAfterCommit);
 		}
 	}
 

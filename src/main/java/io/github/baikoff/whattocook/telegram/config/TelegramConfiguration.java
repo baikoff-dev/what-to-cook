@@ -2,9 +2,11 @@ package io.github.baikoff.whattocook.telegram.config;
 
 import io.github.baikoff.whattocook.assistant.service.DishRecommendationService;
 import io.github.baikoff.whattocook.image.storage.RecipeImageContentReader;
+import io.github.baikoff.whattocook.shopping.service.ShoppingListService;
 import io.github.baikoff.whattocook.telegram.client.TelegramBotApiClient;
 import io.github.baikoff.whattocook.telegram.polling.TelegramLongPollingRunner;
 import io.github.baikoff.whattocook.telegram.service.TelegramRecommendationService;
+import io.github.baikoff.whattocook.telegram.service.TelegramShoppingListService;
 import io.github.baikoff.whattocook.telegram.service.TelegramUpdateHandler;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -32,12 +34,20 @@ public class TelegramConfiguration {
 	}
 
 	@Bean
+	TelegramShoppingListService telegramShoppingListService(
+			ShoppingListService shoppingListService) {
+		return new TelegramShoppingListService(shoppingListService);
+	}
+
+	@Bean
 	TelegramUpdateHandler telegramUpdateHandler(
 			TelegramProperties properties,
-			TelegramRecommendationService recommendationService) {
+			TelegramRecommendationService recommendationService,
+			TelegramShoppingListService shoppingListService) {
 		return new TelegramUpdateHandler(
 				properties.getAllowedUserIds(),
-				recommendationService);
+				recommendationService,
+				shoppingListService);
 	}
 
 	@Bean

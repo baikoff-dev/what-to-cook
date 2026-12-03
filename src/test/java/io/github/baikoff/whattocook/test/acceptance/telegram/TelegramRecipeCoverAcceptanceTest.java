@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.github.baikoff.whattocook.telegram.polling.TelegramLongPollingRunner;
+import io.github.baikoff.whattocook.restriction.domain.RestrictionMode;
 import io.github.baikoff.whattocook.test.support.AbstractIntegrationTest;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -13,6 +14,7 @@ import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -44,23 +46,50 @@ class TelegramRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 	}
 
 	@Test
-	@DisplayName("Рекомендация с обложкой отправляется в Telegram как фотография")
+	@DisplayName("Фотография блюда с длинным описанием сохраняет предупреждение об ограничении")
 	void recommendationWithCoverIsSentAsPhoto() throws InterruptedException {
-		assertThat(TELEGRAM_API.awaitPhoto(Duration.ofSeconds(5)))
-				.as("Бот должен загрузить обложку рецепта через метод sendPhoto")
-				.isTrue();
+		var recipeId = recipeCatalogService.getCatalog().stream()
+				.filter(recipe -> recipe.nameRu().equals("Классические сырники"))
+				.findFirst().orElseThrow().id();
+		var form = recipeManagementService.getForm(recipeId);
+		var originalDescription = form.getDescription();
+		var cottageCheeseId = ingredientIds("Творог").getFirst();
+		var previousRule = recipeRestrictionService.getRules().stream()
+				.filter(rule -> rule.ingredientId().equals(cottageCheeseId))
+				.findFirst();
+		try {
+			form.setDescription("Подробное описание приготовления сырников. ".repeat(80));
+			recipeManagementService.update(recipeId, form);
+			recipeRestrictionService.save(restrictionForm(
+					cottageCheeseId, RestrictionMode.WARN, "Тестовое предупреждение об ограничении"));
+			TELEGRAM_API.releaseUpdates();
 
-		assertThat(TELEGRAM_API.photoContentType())
-				.startsWith("multipart/form-data;")
-				.contains("boundary=");
-		assertThat(TELEGRAM_API.photoRequestBody())
-				.contains("name=\"chat_id\"")
-				.contains("42")
-				.contains("name=\"caption\"")
-				.contains("Классические сырники")
-				.contains("name=\"photo\"")
-				.contains("filename=")
-				.contains("CHANGE_PRODUCTS");
+			assertThat(TELEGRAM_API.awaitPhoto(Duration.ofSeconds(5)))
+					.as("Бот должен загрузить обложку рецепта через метод sendPhoto")
+					.isTrue();
+
+			assertThat(TELEGRAM_API.photoContentType())
+					.startsWith("multipart/form-data;")
+					.contains("boundary=");
+			assertThat(TELEGRAM_API.photoRequestBody())
+					.contains("name=\"chat_id\"")
+					.contains("42")
+					.contains("name=\"caption\"")
+					.contains("Классические сырники")
+					.contains("name=\"photo\"")
+					.contains("filename=")
+					.contains("CHANGE_PRODUCTS");
+			assertThat(TELEGRAM_API.photoRequestBody().contains("Тестовое предупреждение об ограничении"))
+					.as("Подпись к фотографии должна сохранять предупреждение даже при длинном описании")
+					.isTrue();
+		} finally {
+			recipeRestrictionService.delete(cottageCheeseId);
+			previousRule.ifPresent(rule -> recipeRestrictionService.save(
+					restrictionForm(cottageCheeseId, rule.mode(), rule.note())));
+			var restoredForm = recipeManagementService.getForm(recipeId);
+			restoredForm.setDescription(originalDescription);
+			recipeManagementService.update(recipeId, restoredForm);
+		}
 	}
 
 	private static final class FakeTelegramApi {
@@ -99,6 +128,7 @@ class TelegramRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 
 		private final HttpServer server;
 		private final AtomicInteger updateNumber = new AtomicInteger();
+		private final AtomicBoolean updatesReleased = new AtomicBoolean();
 		private final CountDownLatch photoSent = new CountDownLatch(1);
 		private volatile String photoContentType;
 		private volatile String photoRequestBody;
@@ -124,6 +154,10 @@ class TelegramRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 			return photoSent.await(timeout.toMillis(), TimeUnit.MILLISECONDS);
 		}
 
+		private void releaseUpdates() {
+			updatesReleased.set(true);
+		}
+
 		private String photoContentType() {
 			return photoContentType;
 		}
@@ -137,6 +171,10 @@ class TelegramRecipeCoverAcceptanceTest extends AbstractIntegrationTest {
 		}
 
 		private void handleGetUpdates(HttpExchange exchange) throws IOException {
+			if (!updatesReleased.get()) {
+				respond(exchange, EMPTY_UPDATES);
+				return;
+			}
 			var response = switch (updateNumber.getAndIncrement()) {
 				case 0 -> SELECT_PRODUCTS_CALLBACK;
 				case 1 -> PRODUCTS_MESSAGE;

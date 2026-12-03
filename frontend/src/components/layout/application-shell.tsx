@@ -17,7 +17,7 @@ export function ApplicationShell() {
             </span>
             Что приготовить?
           </Link>
-          <Badge variant="secondary">Этап 11.2</Badge>
+          <Badge variant="secondary">Этап 11.5</Badge>
         </div>
       </header>
 

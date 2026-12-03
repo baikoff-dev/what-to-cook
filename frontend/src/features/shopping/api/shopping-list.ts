@@ -10,6 +10,43 @@ export interface ShoppingList {
   items: ShoppingListItem[]
 }
 
+export interface ManualShoppingItem {
+  ingredientName: string
+  amount: number
+  unit: string
+}
+
+export class ShoppingListApiError extends Error {
+  fieldErrors: Record<string, string>
+
+  constructor(
+    message: string,
+    fieldErrors: Record<string, string> = {},
+  ) {
+    super(message)
+    this.fieldErrors = fieldErrors
+  }
+}
+
+export async function addManualShoppingItem(input: ManualShoppingItem): Promise<ShoppingList> {
+  const response = await fetch('/api/shopping-list/items', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  if (!response.ok) {
+    const error = await response.json().catch(() => null) as {
+      message?: string
+      fieldErrors?: Record<string, string>
+    } | null
+    throw new ShoppingListApiError(
+      error?.message ?? 'Не удалось добавить продукт. Проверь поля и попробуй ещё раз.',
+      error?.fieldErrors ?? {},
+    )
+  }
+  return response.json() as Promise<ShoppingList>
+}
+
 export async function loadShoppingList(): Promise<ShoppingList> {
   const response = await fetch('/api/shopping-list')
 

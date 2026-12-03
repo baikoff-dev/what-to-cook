@@ -1,6 +1,7 @@
 package io.github.baikoff.whattocook.telegram.polling;
 
 import io.github.baikoff.whattocook.telegram.client.TelegramBotApiClient;
+import io.github.baikoff.whattocook.telegram.model.TelegramUpdate;
 import io.github.baikoff.whattocook.telegram.service.TelegramUpdateHandler;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,11 +66,12 @@ public class TelegramLongPollingRunner implements SmartLifecycle {
 			try {
 				var updates = client.getUpdates(nextUpdateOffset);
 				for (var update : updates) {
-					if (update.hasCallbackQuery()) {
-						client.answerCallbackQuery(update.callbackQueryId());
+					if (!running) {
+						break;
 					}
-					updateHandler.handle(update).ifPresent(client::sendMessage);
-					nextUpdateOffset = Math.max(nextUpdateOffset, update.updateId() + 1);
+					if (update.updateId() >= nextUpdateOffset) {
+						processUpdate(update);
+					}
 				}
 				if (updates.isEmpty()) {
 					pause(EMPTY_RESULT_DELAY_MILLIS);
@@ -82,6 +84,25 @@ public class TelegramLongPollingRunner implements SmartLifecycle {
 					pause(ERROR_RETRY_DELAY_MILLIS);
 				}
 			}
+		}
+	}
+
+	private void processUpdate(TelegramUpdate update) {
+		try {
+			if (update.hasCallbackQuery()) {
+				try {
+					client.answerCallbackQuery(update.callbackQueryId());
+				} catch (RuntimeException exception) {
+					LOGGER.warn("Не удалось подтвердить Telegram-кнопку для обновления {} ({})",
+							update.updateId(), exception.getClass().getSimpleName());
+				}
+			}
+			updateHandler.handle(update).ifPresent(client::sendMessage);
+		} catch (RuntimeException exception) {
+			LOGGER.warn("Не удалось обработать Telegram-обновление {}, продолжаем со следующего ({})",
+					update.updateId(), exception.getClass().getSimpleName());
+		} finally {
+			nextUpdateOffset = Math.max(nextUpdateOffset, update.updateId() + 1);
 		}
 	}
 

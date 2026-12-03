@@ -21,6 +21,7 @@ public class TelegramBotApiClient {
 
 	private static final int LONG_POLLING_TIMEOUT_SECONDS = 25;
 	private static final int MAX_PHOTO_CAPTION_LENGTH = 1024;
+	private static final int MAX_TEXT_MESSAGE_LENGTH = 4096;
 
 	private final RestClient restClient;
 	private final ObjectMapper objectMapper;
@@ -59,6 +60,10 @@ public class TelegramBotApiClient {
 	}
 
 	public void sendMessage(TelegramOutgoingMessage message) {
+		if (message.editsExistingMessage()) {
+			editTextMessage(message);
+			return;
+		}
 		if (message.hasPhoto()) {
 			sendPhoto(message);
 			return;
@@ -66,24 +71,43 @@ public class TelegramBotApiClient {
 		sendTextMessage(message);
 	}
 
-	private void sendTextMessage(TelegramOutgoingMessage message) {
+	private void editTextMessage(TelegramOutgoingMessage message) {
 		var request = new LinkedHashMap<String, Object>();
 		request.put("chat_id", message.chatId());
+		request.put("message_id", message.editMessageId());
 		request.put("text", message.text());
 		request.put("reply_markup", replyMarkup(message));
 
 		restClient.post()
-				.uri("/sendMessage")
+				.uri("/editMessageText")
 				.body(request)
 				.retrieve()
 				.toBodilessEntity();
 	}
 
+	private void sendTextMessage(TelegramOutgoingMessage message) {
+		var parts = splitText(message.text(), MAX_TEXT_MESSAGE_LENGTH);
+		for (int index = 0; index < parts.size(); index++) {
+			var request = new LinkedHashMap<String, Object>();
+			request.put("chat_id", message.chatId());
+			request.put("text", parts.get(index));
+			if (index == parts.size() - 1 && !message.buttons().isEmpty()) {
+				request.put("reply_markup", replyMarkup(message));
+			}
+			restClient.post()
+					.uri("/sendMessage")
+					.body(request)
+					.retrieve()
+					.toBodilessEntity();
+		}
+	}
+
 	private void sendPhoto(TelegramOutgoingMessage message) {
 		var photo = message.photo();
+		var caption = splitText(message.text(), MAX_PHOTO_CAPTION_LENGTH).getFirst();
 		var parts = new LinkedMultiValueMap<String, Object>();
 		parts.add("chat_id", Long.toString(message.chatId()));
-		parts.add("caption", photoCaption(message.text()));
+		parts.add("caption", caption);
 		parts.add("reply_markup", json(replyMarkup(message)));
 
 		var photoHeaders = new HttpHeaders();
@@ -96,6 +120,10 @@ public class TelegramBotApiClient {
 				.body(parts)
 				.retrieve()
 				.toBodilessEntity();
+		if (caption.length() < message.text().length()) {
+			sendTextMessage(new TelegramOutgoingMessage(
+					message.chatId(), message.text().substring(caption.length()), List.of()));
+		}
 	}
 
 	private Map<String, Object> replyMarkup(TelegramOutgoingMessage message) {
@@ -104,7 +132,10 @@ public class TelegramBotApiClient {
 						"text", button.text(),
 						"callback_data", button.callbackData()))
 				.toList();
-		return Map.of("inline_keyboard", List.of(buttons));
+		var rows = message.stackedButtons()
+				? buttons.stream().map(List::of).toList()
+				: List.of(buttons);
+		return Map.of("inline_keyboard", rows);
 	}
 
 	private String json(Object value) {
@@ -115,19 +146,26 @@ public class TelegramBotApiClient {
 		}
 	}
 
-	private String photoCaption(String text) {
-		if (text.length() <= MAX_PHOTO_CAPTION_LENGTH) {
-			return text;
+	private List<String> splitText(String text, int limit) {
+		var parts = new ArrayList<String>();
+		int start = 0;
+		while (text.length() - start > limit) {
+			int end = start + limit;
+			if (Character.isHighSurrogate(text.charAt(end - 1))) {
+				end--;
+			}
+			var boundary = text.lastIndexOf('\n', end - 1);
+			if (boundary < start + limit / 2) {
+				boundary = text.lastIndexOf(' ', end - 1);
+			}
+			if (boundary >= start + limit / 2) {
+				end = boundary + 1;
+			}
+			parts.add(text.substring(start, end));
+			start = end;
 		}
-		var lastAllowedIndex = MAX_PHOTO_CAPTION_LENGTH - 1;
-		var boundary = text.lastIndexOf('\n', lastAllowedIndex);
-		if (boundary < MAX_PHOTO_CAPTION_LENGTH / 2) {
-			boundary = text.lastIndexOf(' ', lastAllowedIndex);
-		}
-		if (boundary <= 0) {
-			boundary = lastAllowedIndex;
-		}
-		return text.substring(0, boundary).stripTrailing() + "…";
+		parts.add(text.substring(start));
+		return List.copyOf(parts);
 	}
 
 	private ByteArrayResource namedResource(byte[] bytes, String fileName) {
@@ -191,6 +229,7 @@ public class TelegramBotApiClient {
 				|| !(callback.get("from") instanceof Map<?, ?> from)
 				|| !(from.get("id") instanceof Number userId)
 				|| !(callback.get("message") instanceof Map<?, ?> message)
+				|| !(message.get("message_id") instanceof Number messageId)
 				|| !(message.get("chat") instanceof Map<?, ?> chat)
 				|| !(chat.get("id") instanceof Number chatId)) {
 			return Optional.empty();
@@ -201,6 +240,7 @@ public class TelegramBotApiClient {
 				userId.longValue(),
 				chatId.longValue(),
 				callbackQueryId,
-				callbackData));
+				callbackData,
+				messageId.longValue()));
 	}
 }
