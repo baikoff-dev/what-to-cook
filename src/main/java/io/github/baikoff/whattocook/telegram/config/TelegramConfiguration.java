@@ -1,13 +1,18 @@
 package io.github.baikoff.whattocook.telegram.config;
 
 import io.github.baikoff.whattocook.assistant.service.DishRecommendationService;
+import io.github.baikoff.whattocook.food.service.FoodDraftParser;
+import io.github.baikoff.whattocook.food.service.FoodBatchService;
 import io.github.baikoff.whattocook.image.storage.RecipeImageContentReader;
 import io.github.baikoff.whattocook.shopping.service.ShoppingListService;
 import io.github.baikoff.whattocook.telegram.client.TelegramBotApiClient;
 import io.github.baikoff.whattocook.telegram.polling.TelegramLongPollingRunner;
+import io.github.baikoff.whattocook.telegram.service.TelegramFoodDraftService;
+import io.github.baikoff.whattocook.telegram.service.TelegramFoodBatchService;
 import io.github.baikoff.whattocook.telegram.service.TelegramRecommendationService;
 import io.github.baikoff.whattocook.telegram.service.TelegramShoppingListService;
 import io.github.baikoff.whattocook.telegram.service.TelegramUpdateHandler;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -40,14 +45,29 @@ public class TelegramConfiguration {
 	}
 
 	@Bean
+	@ConditionalOnProperty(prefix = "app.food-assistant", name = "enabled", havingValue = "true")
+	TelegramFoodDraftService telegramFoodDraftService(FoodDraftParser parser, TelegramBotApiClient client, FoodBatchService batches) {
+		return new TelegramFoodDraftService(parser, client::sendMessage, batches);
+	}
+
+	@Bean
+	@ConditionalOnProperty(prefix = "app.food-assistant", name = "enabled", havingValue = "true")
+	TelegramFoodBatchService telegramFoodBatchService(FoodBatchService batches) {
+		return new TelegramFoodBatchService(batches);
+	}
+
+	@Bean
 	TelegramUpdateHandler telegramUpdateHandler(
 			TelegramProperties properties,
 			TelegramRecommendationService recommendationService,
-			TelegramShoppingListService shoppingListService) {
+			TelegramShoppingListService shoppingListService,
+			ObjectProvider<TelegramFoodDraftService> foodDraftService,
+			ObjectProvider<TelegramFoodBatchService> foodBatchService) {
 		return new TelegramUpdateHandler(
 				properties.getAllowedUserIds(),
 				recommendationService,
-				shoppingListService);
+				shoppingListService,
+				foodDraftService.getIfAvailable(), foodBatchService.getIfAvailable());
 	}
 
 	@Bean

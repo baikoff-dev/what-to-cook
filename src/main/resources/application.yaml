@@ -26,6 +26,11 @@ server:
     max-part-count: 200
 
 app:
+  food-assistant:
+    enabled: ${FOOD_ASSISTANT_ENABLED:false}
+    base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}
+    model: ${OLLAMA_MODEL:qwen3.5:9b-q4_K_M}
+    request-timeout: ${OLLAMA_REQUEST_TIMEOUT:180s}
   images:
     directory: ${IMAGES_DIRECTORY:data/images}
   telegram:
