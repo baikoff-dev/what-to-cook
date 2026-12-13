@@ -33,6 +33,7 @@ build/
 
 ### Local application data ###
 /data/images/
+/data/product-imports/
 .env
 
 ### Frontend ###
@@ -40,3 +41,6 @@ build/
 /frontend/dist/
 /frontend/coverage/
 /frontend/.vite/
+
+### Python diagnostic tools ###
+__pycache__/

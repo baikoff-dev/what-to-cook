@@ -26,6 +26,23 @@ server:
     max-part-count: 200
 
 app:
+  nutrition:
+    catalog-location: ${NUTRITION_CATALOG_LOCATION:classpath:nutrition/products-v1.json}
+    import:
+      enabled: ${PRODUCT_IMPORT_ENABLED:false}
+      location: ${PRODUCT_IMPORT_LOCATION:}
+      format: ${PRODUCT_IMPORT_FORMAT:USDA_SR_LEGACY_JSON}
+      version: ${PRODUCT_IMPORT_VERSION:}
+    translation:
+      enabled: ${PRODUCT_TRANSLATION_ENABLED:false}
+      base-url: ${PRODUCT_TRANSLATION_BASE_URL:http://127.0.0.1:11434}
+      model: ${PRODUCT_TRANSLATION_MODEL:qwen3.5:9b-q4_K_M}
+      batch-size: ${PRODUCT_TRANSLATION_BATCH_SIZE:8}
+      max-products: ${PRODUCT_TRANSLATION_MAX_PRODUCTS:100}
+      request-timeout: ${PRODUCT_TRANSLATION_REQUEST_TIMEOUT:180s}
+    curated-translation:
+      enabled: ${PRODUCT_CURATED_TRANSLATION_ENABLED:false}
+      location: ${PRODUCT_CURATED_TRANSLATION_LOCATION:classpath:nutrition/products-ru-basic-v1.json}
   food-assistant:
     enabled: ${FOOD_ASSISTANT_ENABLED:false}
     base-url: ${OLLAMA_BASE_URL:http://127.0.0.1:11434}

@@ -3,6 +3,10 @@ package io.github.baikoff.whattocook.telegram.config;
 import io.github.baikoff.whattocook.assistant.service.DishRecommendationService;
 import io.github.baikoff.whattocook.food.service.FoodDraftParser;
 import io.github.baikoff.whattocook.food.service.FoodBatchService;
+import io.github.baikoff.whattocook.nutrition.catalog.NutritionCatalog;
+import io.github.baikoff.whattocook.nutrition.service.BatchNutritionService;
+import io.github.baikoff.whattocook.nutrition.service.NutritionCalculator;
+import io.github.baikoff.whattocook.telegram.service.TelegramBatchNutritionService;
 import io.github.baikoff.whattocook.image.storage.RecipeImageContentReader;
 import io.github.baikoff.whattocook.shopping.service.ShoppingListService;
 import io.github.baikoff.whattocook.telegram.client.TelegramBotApiClient;
@@ -52,8 +56,15 @@ public class TelegramConfiguration {
 
 	@Bean
 	@ConditionalOnProperty(prefix = "app.food-assistant", name = "enabled", havingValue = "true")
-	TelegramFoodBatchService telegramFoodBatchService(FoodBatchService batches) {
-		return new TelegramFoodBatchService(batches);
+	TelegramFoodBatchService telegramFoodBatchService(FoodBatchService batches, BatchNutritionService nutrition) {
+		return new TelegramFoodBatchService(batches, nutrition);
+	}
+
+	@Bean
+	@ConditionalOnProperty(prefix = "app.food-assistant", name = "enabled", havingValue = "true")
+	TelegramBatchNutritionService telegramBatchNutritionService(FoodBatchService batches, BatchNutritionService nutrition,
+			NutritionCatalog catalog, NutritionCalculator calculator) {
+		return new TelegramBatchNutritionService(batches, nutrition, catalog, calculator);
 	}
 
 	@Bean
@@ -62,12 +73,13 @@ public class TelegramConfiguration {
 			TelegramRecommendationService recommendationService,
 			TelegramShoppingListService shoppingListService,
 			ObjectProvider<TelegramFoodDraftService> foodDraftService,
-			ObjectProvider<TelegramFoodBatchService> foodBatchService) {
+			ObjectProvider<TelegramFoodBatchService> foodBatchService,
+			ObjectProvider<TelegramBatchNutritionService> nutritionService) {
 		return new TelegramUpdateHandler(
 				properties.getAllowedUserIds(),
 				recommendationService,
 				shoppingListService,
-				foodDraftService.getIfAvailable(), foodBatchService.getIfAvailable());
+				foodDraftService.getIfAvailable(), foodBatchService.getIfAvailable(), nutritionService.getIfAvailable());
 	}
 
 	@Bean

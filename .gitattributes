@@ -1,2 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Версии русского набора фиксируются SHA-256; checkout не должен менять байты файла.
+/src/main/resources/nutrition/products-ru-*.json text eol=lf

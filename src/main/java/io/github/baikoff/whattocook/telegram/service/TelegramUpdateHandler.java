@@ -20,6 +20,7 @@ public class TelegramUpdateHandler {
 	private final TelegramShoppingListService shoppingListService;
 	private final TelegramFoodDraftService foodDraftService;
 	private final TelegramFoodBatchService foodBatchService;
+	private final TelegramBatchNutritionService nutritionService;
 
 	public TelegramUpdateHandler(
 			Set<Long> allowedUserIds,
@@ -39,16 +40,34 @@ public class TelegramUpdateHandler {
 	public TelegramUpdateHandler(Set<Long> allowedUserIds, TelegramRecommendationService recommendationService,
 			TelegramShoppingListService shoppingListService, TelegramFoodDraftService foodDraftService,
 			TelegramFoodBatchService foodBatchService) {
+		this(allowedUserIds, recommendationService, shoppingListService, foodDraftService, foodBatchService, null);
+	}
+
+	public TelegramUpdateHandler(Set<Long> allowedUserIds, TelegramRecommendationService recommendationService,
+			TelegramShoppingListService shoppingListService, TelegramFoodDraftService foodDraftService,
+			TelegramFoodBatchService foodBatchService, TelegramBatchNutritionService nutritionService) {
 		this.allowedUserIds = Set.copyOf(allowedUserIds);
 		this.recommendationService = recommendationService;
 		this.shoppingListService = shoppingListService;
 		this.foodDraftService = foodDraftService;
 		this.foodBatchService = foodBatchService;
+		this.nutritionService = nutritionService;
 	}
 
 	public Optional<TelegramOutgoingMessage> handle(TelegramUpdate update) {
 		if (!allowedUserIds.contains(update.userId())) {
 			return Optional.empty();
+		}
+		if (nutritionService != null) {
+			if (nutritionService.supports(update.callbackData())) {
+				cancelFoodDraft(update.chatId());
+				recommendationService.cancelProductSelection(update.chatId());
+				shoppingListService.cancelManualItem(update.chatId());
+				return Optional.of(nutritionService.handle(update.userId(), update.chatId(), update.callbackData()));
+			}
+			if (update.callbackData() != null || isStartCommand(update.text()) || isShoppingCommand(update.text())) {
+				nutritionService.cancel(update.chatId());
+			}
 		}
 		if (foodDraftService != null) {
 			if (TelegramFoodDraftService.REVIEW_CALLBACK.equals(update.callbackData())) {
@@ -139,6 +158,9 @@ public class TelegramUpdateHandler {
 			recommendationService.cancelProductSelection(update.chatId());
 			shoppingListService.cancelManualItem(update.chatId());
 			return Optional.of(startMessage(update.chatId()));
+		}
+		if (nutritionService != null && nutritionService.isActive(update.chatId()) && update.text() != null) {
+			return Optional.of(nutritionService.acceptText(update.userId(), update.chatId(), update.text()));
 		}
 		if (foodDraftService != null && foodDraftService.isActive(update.chatId()) && update.text() != null) {
 			return foodDraftService.describe(update.chatId(), update.text());

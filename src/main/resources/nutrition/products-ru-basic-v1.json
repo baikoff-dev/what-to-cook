@@ -1,0 +1,885 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "ru-basic-usda-sr-legacy-v1",
+  "source": {
+    "code": "USDA_FDC",
+    "dataset": "SR_LEGACY",
+    "version": "usda-sr-legacy-2018-04"
+  },
+  "products": [
+    {
+      "externalId": "170026",
+      "originalName": "Potatoes, flesh and skin, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Картофель с кожурой, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "картошка",
+        "картофель"
+      ]
+    },
+    {
+      "externalId": "170440",
+      "originalName": "Potatoes, boiled, cooked without skin, flesh, without salt",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Картофель без кожуры, отварной, без соли",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "картошка",
+        "варёный картофель"
+      ]
+    },
+    {
+      "externalId": "170393",
+      "originalName": "Carrots, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Морковь, сырая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "морковь"
+      ]
+    },
+    {
+      "externalId": "170394",
+      "originalName": "Carrots, cooked, boiled, drained, without salt",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Морковь отварная, без жидкости и соли",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "морковь",
+        "варёная морковь"
+      ]
+    },
+    {
+      "externalId": "170000",
+      "originalName": "Onions, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Лук репчатый, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "лук",
+        "репчатый лук"
+      ]
+    },
+    {
+      "externalId": "169975",
+      "originalName": "Cabbage, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Капуста белокочанная, сырая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "капуста"
+      ]
+    },
+    {
+      "externalId": "169145",
+      "originalName": "Beets, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Свёкла, сырая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "свекла",
+        "буряк"
+      ]
+    },
+    {
+      "externalId": "169146",
+      "originalName": "Beets, cooked, boiled, drained",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Свёкла отварная, без жидкости",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "свекла",
+        "варёная свёкла",
+        "буряк"
+      ]
+    },
+    {
+      "externalId": "170457",
+      "originalName": "Tomatoes, red, ripe, raw, year round average",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Помидоры красные спелые, сырые (средние за год)",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "помидор",
+        "томаты"
+      ]
+    },
+    {
+      "externalId": "168409",
+      "originalName": "Cucumber, with peel, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Огурец с кожурой, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "огурцы"
+      ]
+    },
+    {
+      "externalId": "169225",
+      "originalName": "Cucumber, peeled, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Огурец очищенный, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "огурцы",
+        "огурец без кожуры"
+      ]
+    },
+    {
+      "externalId": "169228",
+      "originalName": "Eggplant, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Баклажан, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "баклажаны"
+      ]
+    },
+    {
+      "externalId": "169291",
+      "originalName": "Squash, summer, zucchini, includes skin, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Кабачок цукини с кожурой, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "кабачок",
+        "цукини"
+      ]
+    },
+    {
+      "externalId": "170108",
+      "originalName": "Peppers, sweet, red, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Перец сладкий красный, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "болгарский перец",
+        "сладкий перец"
+      ]
+    },
+    {
+      "externalId": "170427",
+      "originalName": "Peppers, sweet, green, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Перец сладкий зелёный, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "болгарский перец",
+        "сладкий перец"
+      ]
+    },
+    {
+      "externalId": "169230",
+      "originalName": "Garlic, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Чеснок, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "чеснок"
+      ]
+    },
+    {
+      "externalId": "170379",
+      "originalName": "Broccoli, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Брокколи, сырая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "брокколи"
+      ]
+    },
+    {
+      "externalId": "169967",
+      "originalName": "Broccoli, cooked, boiled, drained, without salt",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Брокколи отварная, без жидкости и соли",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "брокколи",
+        "варёная брокколи"
+      ]
+    },
+    {
+      "externalId": "169986",
+      "originalName": "Cauliflower, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Капуста цветная, сырая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "цветная капуста"
+      ]
+    },
+    {
+      "externalId": "168462",
+      "originalName": "Spinach, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Шпинат, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "шпинат"
+      ]
+    },
+    {
+      "externalId": "170416",
+      "originalName": "Parsley, fresh",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Петрушка, свежая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "петрушка",
+        "зелень петрушки"
+      ]
+    },
+    {
+      "externalId": "169997",
+      "originalName": "Coriander (cilantro) leaves, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Кинза (листья кориандра), сырая",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "кинза",
+        "листья кориандра"
+      ]
+    },
+    {
+      "externalId": "169988",
+      "originalName": "Celery, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Сельдерей, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "сельдерей"
+      ]
+    },
+    {
+      "externalId": "170419",
+      "originalName": "Peas, green, raw",
+      "originalCategory": "Vegetables and Vegetable Products",
+      "nameRu": "Горошек зелёный, сырой",
+      "categoryRu": "Овощи и продукты из них",
+      "aliases": [
+        "зелёный горошек",
+        "зелёный горох"
+      ]
+    },
+    {
+      "externalId": "172233",
+      "originalName": "Dill weed, fresh",
+      "originalCategory": "Spices and Herbs",
+      "nameRu": "Укроп, свежий",
+      "categoryRu": "Специи и зелень",
+      "aliases": [
+        "укроп",
+        "зелень укропа"
+      ]
+    },
+    {
+      "externalId": "172232",
+      "originalName": "Basil, fresh",
+      "originalCategory": "Spices and Herbs",
+      "nameRu": "Базилик, свежий",
+      "categoryRu": "Специи и зелень",
+      "aliases": [
+        "базилик"
+      ]
+    },
+    {
+      "externalId": "173468",
+      "originalName": "Salt, table",
+      "originalCategory": "Spices and Herbs",
+      "nameRu": "Соль поваренная",
+      "categoryRu": "Специи и зелень",
+      "aliases": [
+        "соль"
+      ]
+    },
+    {
+      "externalId": "168877",
+      "originalName": "Rice, white, long-grain, regular, raw, enriched",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Рис белый длиннозёрный, обычный, сырой, обогащённый",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "рис",
+        "белый рис",
+        "сухой рис"
+      ]
+    },
+    {
+      "externalId": "168878",
+      "originalName": "Rice, white, long-grain, regular, enriched, cooked",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Рис белый длиннозёрный, обычный, обогащённый, приготовленный",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "рис",
+        "белый рис",
+        "готовый рис"
+      ]
+    },
+    {
+      "externalId": "169703",
+      "originalName": "Rice, brown, long-grain, raw (Includes foods for USDA's Food Distribution Program)",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Рис бурый длиннозёрный, сырой",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "рис",
+        "коричневый рис",
+        "сухой бурый рис"
+      ]
+    },
+    {
+      "externalId": "169704",
+      "originalName": "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Рис бурый длиннозёрный, приготовленный",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "рис",
+        "коричневый рис",
+        "готовый бурый рис"
+      ]
+    },
+    {
+      "externalId": "170685",
+      "originalName": "Buckwheat groats, roasted, dry",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Крупа гречневая обжаренная, сухая",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "гречка",
+        "гречневая крупа",
+        "сухая гречка"
+      ]
+    },
+    {
+      "externalId": "170686",
+      "originalName": "Buckwheat groats, roasted, cooked",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Крупа гречневая обжаренная, приготовленная",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "гречка",
+        "гречневая крупа",
+        "готовая гречка"
+      ]
+    },
+    {
+      "externalId": "169705",
+      "originalName": "Oats (Includes foods for USDA's Food Distribution Program)",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Овёс",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "овес",
+        "зерно овса"
+      ]
+    },
+    {
+      "externalId": "169715",
+      "originalName": "Semolina, enriched",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Крупа манная, обогащённая",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "манка",
+        "манная крупа"
+      ]
+    },
+    {
+      "externalId": "169736",
+      "originalName": "Pasta, dry, enriched",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Макаронные изделия, сухие, обогащённые",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "макароны",
+        "паста",
+        "сухие макароны"
+      ]
+    },
+    {
+      "externalId": "169737",
+      "originalName": "Pasta, cooked, enriched, without added salt",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Макаронные изделия, приготовленные, обогащённые, без добавленной соли",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "макароны",
+        "паста",
+        "готовые макароны"
+      ]
+    },
+    {
+      "externalId": "169761",
+      "originalName": "Wheat flour, white, all-purpose, unenriched",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Мука пшеничная белая универсальная, необогащённая",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "пшеничная мука",
+        "мука"
+      ]
+    },
+    {
+      "externalId": "168885",
+      "originalName": "Rye flour, dark",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Мука ржаная тёмная",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "ржаная мука",
+        "мука"
+      ]
+    },
+    {
+      "externalId": "169697",
+      "originalName": "Cornmeal, whole-grain, yellow",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Кукурузная мука (cornmeal), цельнозерновая, жёлтая",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "кукурузная мука",
+        "кукурузный помол"
+      ]
+    },
+    {
+      "externalId": "170284",
+      "originalName": "Barley, pearled, raw",
+      "originalCategory": "Cereal Grains and Pasta",
+      "nameRu": "Крупа перловая, сырая",
+      "categoryRu": "Крупы и макаронные изделия",
+      "aliases": [
+        "перловка",
+        "перловая крупа",
+        "сухая перловка"
+      ]
+    },
+    {
+      "externalId": "172420",
+      "originalName": "Lentils, raw",
+      "originalCategory": "Legumes and Legume Products",
+      "nameRu": "Чечевица, сырая",
+      "categoryRu": "Бобовые и продукты из них",
+      "aliases": [
+        "чечевица",
+        "сухая чечевица"
+      ]
+    },
+    {
+      "externalId": "172421",
+      "originalName": "Lentils, mature seeds, cooked, boiled, without salt",
+      "originalCategory": "Legumes and Legume Products",
+      "nameRu": "Чечевица зрелая, отварная, без соли",
+      "categoryRu": "Бобовые и продукты из них",
+      "aliases": [
+        "чечевица",
+        "варёная чечевица"
+      ]
+    },
+    {
+      "externalId": "173744",
+      "originalName": "Beans, kidney, red, mature seeds, raw",
+      "originalCategory": "Legumes and Legume Products",
+      "nameRu": "Фасоль красная кидни, зрелая, сырая",
+      "categoryRu": "Бобовые и продукты из них",
+      "aliases": [
+        "красная фасоль",
+        "сухая фасоль",
+        "фасоль"
+      ]
+    },
+    {
+      "externalId": "175194",
+      "originalName": "Beans, kidney, red, mature seeds, cooked, boiled, without salt",
+      "originalCategory": "Legumes and Legume Products",
+      "nameRu": "Фасоль красная кидни, зрелая, отварная, без соли",
+      "categoryRu": "Бобовые и продукты из них",
+      "aliases": [
+        "красная фасоль",
+        "варёная фасоль",
+        "фасоль"
+      ]
+    },
+    {
+      "externalId": "174277",
+      "originalName": "Soy sauce made from soy and wheat (shoyu)",
+      "originalCategory": "Legumes and Legume Products",
+      "nameRu": "Соевый соус из сои и пшеницы (сёю)",
+      "categoryRu": "Бобовые и продукты из них",
+      "aliases": [
+        "соевый соус",
+        "сёю"
+      ]
+    },
+    {
+      "externalId": "171077",
+      "originalName": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw",
+      "originalCategory": "Poultry Products",
+      "nameRu": "Грудка цыплёнка-бройлера без кожи и костей, только мясо, сырая",
+      "categoryRu": "Птица",
+      "aliases": [
+        "курица",
+        "куриная грудка",
+        "куриное филе"
+      ]
+    },
+    {
+      "externalId": "171477",
+      "originalName": "Chicken, broilers or fryers, breast, meat only, cooked, roasted",
+      "originalCategory": "Poultry Products",
+      "nameRu": "Грудка цыплёнка-бройлера, только мясо, запечённая",
+      "categoryRu": "Птица",
+      "aliases": [
+        "курица",
+        "куриная грудка",
+        "запечённая грудка"
+      ]
+    },
+    {
+      "externalId": "173627",
+      "originalName": "Chicken, broilers or fryers, dark meat, thigh, meat only, raw",
+      "originalCategory": "Poultry Products",
+      "nameRu": "Бедро цыплёнка-бройлера, тёмное мясо без кожи, сырое",
+      "categoryRu": "Птица",
+      "aliases": [
+        "курица",
+        "куриное бедро",
+        "мясо бедра"
+      ]
+    },
+    {
+      "externalId": "171447",
+      "originalName": "Chicken, broilers or fryers, meat and skin, raw",
+      "originalCategory": "Poultry Products",
+      "nameRu": "Мясо цыплёнка-бройлера с кожей, сырое",
+      "categoryRu": "Птица",
+      "aliases": [
+        "курица",
+        "куриное мясо с кожей"
+      ]
+    },
+    {
+      "externalId": "171450",
+      "originalName": "Chicken, broilers or fryers, meat and skin, cooked, roasted",
+      "originalCategory": "Poultry Products",
+      "nameRu": "Мясо цыплёнка-бройлера с кожей, запечённое",
+      "categoryRu": "Птица",
+      "aliases": [
+        "курица",
+        "запечённая курица"
+      ]
+    },
+    {
+      "externalId": "171098",
+      "originalName": "Turkey, whole, breast, meat only, raw",
+      "originalCategory": "Poultry Products",
+      "nameRu": "Грудка индейки из целой тушки, только мясо, сырая",
+      "categoryRu": "Птица",
+      "aliases": [
+        "индейка",
+        "грудка индейки"
+      ]
+    },
+    {
+      "externalId": "168230",
+      "originalName": "Pork, fresh, loin, whole, separable lean only, raw",
+      "originalCategory": "Pork Products",
+      "nameRu": "Свинина свежая, корейка целым отрубом, только отделяемое постное мясо, сырая",
+      "categoryRu": "Свинина",
+      "aliases": [
+        "свинина",
+        "свиная корейка",
+        "постная свинина"
+      ]
+    },
+    {
+      "externalId": "167818",
+      "originalName": "Pork, fresh, loin, whole, separable lean and fat, raw",
+      "originalCategory": "Pork Products",
+      "nameRu": "Свинина свежая, корейка целым отрубом, отделяемые постное мясо и жир, сырая",
+      "categoryRu": "Свинина",
+      "aliases": [
+        "свинина",
+        "свиная корейка"
+      ]
+    },
+    {
+      "externalId": "174030",
+      "originalName": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "originalCategory": "Beef Products",
+      "nameRu": "Фарш говяжий, 90% постного мяса и 10% жира, сырой",
+      "categoryRu": "Говядина",
+      "aliases": [
+        "говядина",
+        "говяжий фарш",
+        "фарш"
+      ]
+    },
+    {
+      "externalId": "175167",
+      "originalName": "Fish, salmon, Atlantic, farmed, raw",
+      "originalCategory": "Finfish and Shellfish Products",
+      "nameRu": "Лосось атлантический, выращенный на ферме, сырой",
+      "categoryRu": "Рыба и морепродукты",
+      "aliases": [
+        "лосось",
+        "сёмга"
+      ]
+    },
+    {
+      "externalId": "171955",
+      "originalName": "Fish, cod, Atlantic, raw",
+      "originalCategory": "Finfish and Shellfish Products",
+      "nameRu": "Треска атлантическая, сырая",
+      "categoryRu": "Рыба и морепродукты",
+      "aliases": [
+        "треска"
+      ]
+    },
+    {
+      "externalId": "171265",
+      "originalName": "Milk, whole, 3.25% milkfat, with added vitamin D",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Молоко цельное 3,25% жирности, с добавлением витамина D",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "молоко",
+        "цельное молоко"
+      ]
+    },
+    {
+      "externalId": "171267",
+      "originalName": "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Молоко питьевое пониженной жирности 2%, с добавлением витаминов A и D",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "молоко",
+        "молоко 2%"
+      ]
+    },
+    {
+      "externalId": "171269",
+      "originalName": "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Молоко питьевое обезжиренное, с добавлением витаминов A и D",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "молоко",
+        "обезжиренное молоко"
+      ]
+    },
+    {
+      "externalId": "170886",
+      "originalName": "Yogurt, plain, low fat",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Йогурт без наполнителя, пониженной жирности",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "йогурт",
+        "натуральный йогурт"
+      ]
+    },
+    {
+      "externalId": "171284",
+      "originalName": "Yogurt, plain, whole milk",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Йогурт без наполнителя, из цельного молока",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "йогурт",
+        "натуральный йогурт"
+      ]
+    },
+    {
+      "externalId": "171287",
+      "originalName": "Egg, whole, raw, fresh",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Яйцо куриное цельное, свежее, сырое",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "яйцо",
+        "яйца",
+        "куриное яйцо"
+      ]
+    },
+    {
+      "externalId": "173424",
+      "originalName": "Egg, whole, cooked, hard-boiled",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Яйцо куриное цельное, сваренное вкрутую",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "яйцо",
+        "яйца",
+        "варёное яйцо"
+      ]
+    },
+    {
+      "externalId": "173410",
+      "originalName": "Butter, salted",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Масло сливочное солёное",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "сливочное масло"
+      ]
+    },
+    {
+      "externalId": "173430",
+      "originalName": "Butter, without salt",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Масло сливочное несолёное",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "сливочное масло"
+      ]
+    },
+    {
+      "externalId": "171257",
+      "originalName": "Cream, sour, cultured",
+      "originalCategory": "Dairy and Egg Products",
+      "nameRu": "Сметана (сквашенные сливки)",
+      "categoryRu": "Молочные продукты и яйца",
+      "aliases": [
+        "сметана"
+      ]
+    },
+    {
+      "externalId": "171688",
+      "originalName": "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Яблоки с кожурой, сырые",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "яблоко",
+        "яблоки"
+      ]
+    },
+    {
+      "externalId": "173944",
+      "originalName": "Bananas, raw",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Бананы, сырые",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "банан"
+      ]
+    },
+    {
+      "externalId": "169097",
+      "originalName": "Oranges, raw, all commercial varieties",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Апельсины, сырые, все коммерческие сорта",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "апельсин"
+      ]
+    },
+    {
+      "externalId": "169118",
+      "originalName": "Pears, raw",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Груши, сырые",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "груша"
+      ]
+    },
+    {
+      "externalId": "167762",
+      "originalName": "Strawberries, raw",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Клубника, сырая",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "клубника"
+      ]
+    },
+    {
+      "externalId": "167755",
+      "originalName": "Raspberries, raw",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Малина, сырая",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "малина"
+      ]
+    },
+    {
+      "externalId": "174683",
+      "originalName": "Grapes, red or green (European type, such as Thompson seedless), raw",
+      "originalCategory": "Fruits and Fruit Juices",
+      "nameRu": "Виноград красный или зелёный, европейского типа (например, Томпсон бессемянный), сырой",
+      "categoryRu": "Фрукты и фруктовые соки",
+      "aliases": [
+        "виноград"
+      ]
+    },
+    {
+      "externalId": "170187",
+      "originalName": "Nuts, walnuts, english",
+      "originalCategory": "Nut and Seed Products",
+      "nameRu": "Орех грецкий, английский тип",
+      "categoryRu": "Орехи, семена и продукты из них",
+      "aliases": [
+        "грецкий орех",
+        "грецкие орехи"
+      ]
+    },
+    {
+      "externalId": "170556",
+      "originalName": "Seeds, pumpkin and squash seed kernels, dried",
+      "originalCategory": "Nut and Seed Products",
+      "nameRu": "Семечки тыквенные, очищенные ядра, сушёные",
+      "categoryRu": "Орехи, семена и продукты из них",
+      "aliases": [
+        "тыквенные семечки",
+        "семена тыквы"
+      ]
+    },
+    {
+      "externalId": "170567",
+      "originalName": "Nuts, almonds",
+      "originalCategory": "Nut and Seed Products",
+      "nameRu": "Миндаль",
+      "categoryRu": "Орехи, семена и продукты из них",
+      "aliases": [
+        "миндаль"
+      ]
+    },
+    {
+      "externalId": "171413",
+      "originalName": "Oil, olive, salad or cooking",
+      "originalCategory": "Fats and Oils",
+      "nameRu": "Масло оливковое, для салатов или приготовления пищи",
+      "categoryRu": "Жиры и масла",
+      "aliases": [
+        "оливковое масло"
+      ]
+    },
+    {
+      "externalId": "171025",
+      "originalName": "Oil, sunflower, linoleic, (approx. 65%)",
+      "originalCategory": "Fats and Oils",
+      "nameRu": "Масло подсолнечное линолевое (около 65%)",
+      "categoryRu": "Жиры и масла",
+      "aliases": [
+        "подсолнечное масло"
+      ]
+    },
+    {
+      "externalId": "169655",
+      "originalName": "Sugars, granulated",
+      "originalCategory": "Sweets",
+      "nameRu": "Сахар-песок",
+      "categoryRu": "Сладости",
+      "aliases": [
+        "сахар"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "usda-sr-legacy-2026-12-07-v1",
+  "products": [
+    {
+      "code": "USDA_171077", "nameRu": "Куриная грудка без кожи и костей, сырая", "state": "RAW",
+      "per100g": {"energyKcal": 120, "proteinGrams": 22.5, "fatGrams": 2.62, "carbohydrateGrams": 0},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 171077: Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw", "url": "https://fdc.nal.usda.gov/food-details/171077/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_168877", "nameRu": "Рис белый длиннозёрный обогащённый, сухой", "state": "DRY",
+      "per100g": {"energyKcal": 365, "proteinGrams": 7.13, "fatGrams": 0.66, "carbohydrateGrams": 79.95},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 168877: Rice, white, long-grain, regular, raw, enriched", "url": "https://fdc.nal.usda.gov/food-details/168877/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_171025", "nameRu": "Масло подсолнечное линолевое (около 65%)", "state": "AS_SOLD",
+      "per100g": {"energyKcal": 884, "proteinGrams": 0, "fatGrams": 100, "carbohydrateGrams": 0},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 171025: Oil, sunflower, linoleic, (approx. 65%)", "url": "https://fdc.nal.usda.gov/food-details/171025/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_170026", "nameRu": "Картофель с кожурой, сырой", "state": "RAW",
+      "per100g": {"energyKcal": 77, "proteinGrams": 2.05, "fatGrams": 0.09, "carbohydrateGrams": 17.49},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 170026: Potatoes, flesh and skin, raw", "url": "https://fdc.nal.usda.gov/food-details/170026/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_170000", "nameRu": "Лук репчатый, сырой", "state": "RAW",
+      "per100g": {"energyKcal": 40, "proteinGrams": 1.1, "fatGrams": 0.1, "carbohydrateGrams": 9.34},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 170000: Onions, raw", "url": "https://fdc.nal.usda.gov/food-details/170000/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_170393", "nameRu": "Морковь, сырая", "state": "RAW",
+      "per100g": {"energyKcal": 41, "proteinGrams": 0.93, "fatGrams": 0.24, "carbohydrateGrams": 9.58},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 170393: Carrots, raw", "url": "https://fdc.nal.usda.gov/food-details/170393/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_169975", "nameRu": "Капуста белокочанная, сырая", "state": "RAW",
+      "per100g": {"energyKcal": 25, "proteinGrams": 1.28, "fatGrams": 0.1, "carbohydrateGrams": 5.8},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 169975: Cabbage, raw", "url": "https://fdc.nal.usda.gov/food-details/169975/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    },
+    {
+      "code": "USDA_169145", "nameRu": "Свёкла, сырая", "state": "RAW",
+      "per100g": {"energyKcal": 43, "proteinGrams": 1.61, "fatGrams": 0.17, "carbohydrateGrams": 9.56},
+      "source": {"name": "USDA FoodData Central — SR Legacy", "reference": "FDC 169145: Beets, raw", "url": "https://fdc.nal.usda.gov/food-details/169145/nutrients", "version": "Опубликовано 2019-04-01; проверено 2026-12-07"}
+    }
+  ]
+}

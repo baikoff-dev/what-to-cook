@@ -32,6 +32,8 @@ import { RecipeCatalogSection } from '@/features/recipes/components/recipe-catal
 import { RecipeDetailsPage } from '@/features/recipes/components/recipe-details-page'
 import { IngredientRestrictionsPage } from '@/features/restrictions/components/ingredient-restrictions-page'
 import { ShoppingListPage } from '@/features/shopping/components/shopping-list-page'
+import { ProductCatalogPage } from '@/features/products/components/product-catalog-page'
+import { ProductDetailsPage } from '@/features/products/components/product-details-page'
 
 const foundations = [
   {
@@ -73,6 +75,8 @@ function App() {
           <Route path="recipes/:recipeId" element={<RecipeDetailsPage />} />
           <Route path="assistant" element={<AssistantPage />} />
           <Route path="shopping-list" element={<ShoppingListPage />} />
+          <Route path="products" element={<ProductCatalogPage />} />
+          <Route path="products/:productId" element={<ProductDetailsPage />} />
           <Route path="preferences/pantry" element={<PantrySettingsPage />} />
           <Route
             path="preferences/restrictions"

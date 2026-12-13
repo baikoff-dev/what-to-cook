@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "test-v2",
+  "products": [
+    {
+      "code": "TEST_DRY_RICE",
+      "nameRu": "Тестовый рис сухой",
+      "state": "DRY",
+      "per100g": {"energyKcal": 250, "proteinGrams": 8, "fatGrams": 2, "carbohydrateGrams": 55},
+      "source": {"name": "Тестовый справочник v2", "reference": "test-rice-v2", "url": "https://example.org/nutrition/rice", "version": "test-v2"}
+    },
+    {
+      "code": "TEST_RAW_CHICKEN",
+      "nameRu": "Тестовое куриное филе сырое",
+      "state": "RAW",
+      "per100g": {"energyKcal": 100, "proteinGrams": 20, "fatGrams": 2, "carbohydrateGrams": 0},
+      "source": {"name": "Тестовый справочник v2", "reference": "test-chicken-v2", "url": "https://example.org/nutrition/chicken", "version": "test-v2"}
+    },
+    {
+      "code": "TEST_OIL",
+      "nameRu": "Тестовое растительное масло",
+      "state": "AS_SOLD",
+      "per100g": {"energyKcal": 900, "proteinGrams": 0, "fatGrams": 100, "carbohydrateGrams": 0},
+      "source": {"name": "Тестовый справочник v2", "reference": "test-oil-v2", "url": "https://example.org/nutrition/oil", "version": "test-v2"}
+    }
+  ]
+}

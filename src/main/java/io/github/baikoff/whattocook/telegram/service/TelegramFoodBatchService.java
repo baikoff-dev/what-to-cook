@@ -1,6 +1,7 @@
 package io.github.baikoff.whattocook.telegram.service;
 
 import io.github.baikoff.whattocook.food.service.FoodBatchService;
+import io.github.baikoff.whattocook.nutrition.service.BatchNutritionService;
 import io.github.baikoff.whattocook.telegram.model.TelegramButton;
 import io.github.baikoff.whattocook.telegram.model.TelegramOutgoingMessage;
 import java.time.ZoneId;
@@ -19,9 +20,14 @@ public class TelegramFoodBatchService {
 	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm", Locale.forLanguageTag("ru"))
 			.withZone(ZoneId.of("Europe/Moscow"));
 	private final FoodBatchService batches;
+	private final BatchNutritionService nutrition;
 	private final TelegramFoodDraftFormatter formatter = new TelegramFoodDraftFormatter();
 
-	public TelegramFoodBatchService(FoodBatchService batches) { this.batches = batches; }
+	public TelegramFoodBatchService(FoodBatchService batches) { this(batches, null); }
+	public TelegramFoodBatchService(FoodBatchService batches, BatchNutritionService nutrition) {
+		this.batches = batches;
+		this.nutrition = nutrition;
+	}
 
 	public boolean supports(String callback) {
 		return callback != null && (LIST_CALLBACK.equals(callback) || callback.startsWith(PAGE_PREFIX) || callback.startsWith(DETAILS_PREFIX));
@@ -36,10 +42,19 @@ public class TelegramFoodBatchService {
 				var batch = batches.findById(userId, positiveId(callback, DETAILS_PREFIX));
 				if (batch.isEmpty()) return message(chatId, "Партия не найдена или недоступна.", navigation());
 				var value = batch.orElseThrow();
+				var buttons = new ArrayList<TelegramButton>();
+				if (nutrition != null) {
+					buttons.add(new TelegramButton("Рассчитать КБЖУ", TelegramBatchNutritionService.BEGIN_PREFIX + value.id()));
+					if (nutrition.latest(userId, value.id()).isPresent()) {
+						buttons.add(new TelegramButton("Посмотреть расчёт", TelegramBatchNutritionService.VIEW_PREFIX + value.id()));
+					}
+				}
+				buttons.addAll(navigation());
 				return message(chatId, formatter.contents("Сохранённая партия №" + value.id(), value.draft())
 						+ "\n\nДата записи (Москва): " + DATE.format(value.savedAt())
-						+ "\nЭто дата сохранения, не установленная дата приготовления. КБЖУ пока не рассчитывается."
-						+ "\n\nТвоё исходное описание и уточнения:\n" + value.source().sourceText(), navigation());
+						+ "\nЭто дата сохранения, не установленная дата приготовления."
+						+ (nutrition == null ? " КБЖУ пока не рассчитывается." : " Расчёт пищевой ценности доступен отдельным действием.")
+						+ "\n\nТвоё исходное описание и уточнения:\n" + value.source().sourceText(), buttons);
 			}
 			return message(chatId, "Кнопка партии недействительна. Открой список заново.", navigation());
 		} catch (IllegalArgumentException exception) {

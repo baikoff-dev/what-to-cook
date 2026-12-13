@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   Archive,
+  Database,
   Heart,
   History,
   PackageOpen,
@@ -43,6 +44,7 @@ const shortcuts = [
   { icon: ShoppingBasket, label: 'Подбор по продуктам', path: '/recipes/match' },
   { icon: ShoppingCart, label: 'Список покупок', path: '/shopping-list' },
   { icon: PackageOpen, label: 'Кладовая', path: '/preferences/pantry' },
+  { icon: Database, label: 'Продукты', path: '/products' },
   { icon: Heart, label: 'Избранное', path: '/recipes/favorites' },
   { icon: History, label: 'История', path: '/recipes/history' },
   { icon: ShieldAlert, label: 'Ограничения', path: '/preferences/restrictions' },

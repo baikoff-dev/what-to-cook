@@ -1,0 +1,8 @@
+# Только для отдельного окружения диагностического скрипта, не для backend.
+# CPU-сборку torch сначала установи с официального индекса PyTorch:
+# python -m pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+transformers==5.27.0
+sentencepiece==0.2.3
+sacremoses==0.2.0
+huggingface-hub==2.6.0
